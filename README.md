@@ -17,16 +17,29 @@ Preduvjeti su .NET SDK 10, Node.js i pnpm 9. Docker nije potreban.
 
 ```powershell
 # Terminal 1
-dotnet restore RBBH.CollateralAppraisal.slnx
-dotnet run --project src/Api/RBBH.CollateralAppraisal.Api.csproj
-
-# Terminal 2
 cd src/Web
 pnpm install
+pnpm dev:api
+
+# Terminal 2, isti src/Web folder
 pnpm dev
 ```
 
+Otvorite `http://localhost:8082`. API je na `http://127.0.0.1:5002`. Bez lokalnih tajni `dev:api` koristi Development režim, seedovanu InMemory bazu i lokalnog korisnika; Keycloak sinhronizacija se tada uredno preskače.
+
+Frontend koristi isti Webpack obrazac kao Registar povezanih lica. Vite,
+Nitro i esbuild nisu instalirani niti se pokreće `esbuild.exe`. `pnpm dev`
+generiše runtime konfiguraciju i prosljeđuje relativne API rute na port 5002.
+Za privremene portove koriste se `WEB_PORT` i `API_PROXY_TARGET`.
+
 Development bez SQL Server postavki koristi seedovanu InMemory bazu. Bez Keycloak postavki koristi se lokalni identitet uz upozorenje. Produkcija zahtijeva stvarnu bazu i autentifikaciju.
+
+Frontend uključuje Keycloak samo kada je `KEYCLOAK_ENABLED=true` i kada su
+`KEYCLOAK_URL`, `KEYCLOAK_REALM` i `KEYCLOAK_CLIENT_ID` popunjeni. Vrijednosti
+se čitaju iz runtime `app-config.js`, pa se mogu postaviti na IIS-u bez novog
+builda. Client secret nikada ne pripada browseru. Kada konfiguracija nedostaje,
+Development nastavlja sa lokalnim identitetom uz warning; Production zahtijeva
+stvarnu autentifikaciju.
 
 ## SQL Server
 

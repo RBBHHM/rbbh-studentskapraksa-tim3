@@ -5,15 +5,11 @@ import {
   createRootRouteWithContext,
   useRouter,
   useRouterState,
-  HeadContent,
-  Scripts,
 } from "@tanstack/react-router";
-import { type ReactNode } from "react";
 
 import { Toaster } from "../components/ui/sonner";
 import { AuthProvider } from "../lib/auth/auth-provider";
-import { ThemeProvider, themeInitScript } from "../design-system/theme";
-import appCss from "../styles.css?url";
+import { ThemeProvider } from "../design-system/theme";
 import {
   LocalizationProvider,
   LocalizationLoadingState,
@@ -82,59 +78,32 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "RBI Design System" },
+      { title: "RBBH Procjena kolaterala" },
       {
         name: "description",
-        content: "Raiffeisen Bank International design system and component library",
+        content: "Upravljanje kompletnim tokom procjene kolaterala.",
       },
       { name: "author", content: "Hana Mahmutović" },
-      { property: "og:title", content: "RBI Design System" },
+      { property: "og:title", content: "RBBH Procjena kolaterala" },
       {
         property: "og:description",
-        content: "Raiffeisen Bank International design system and component library",
+        content: "Upravljanje kompletnim tokom procjene kolaterala.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-      { rel: "icon", href: "/favicon.png", type: "image/png" },
-    ],
   }),
-  shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
   errorComponent: ErrorComponent,
 });
-
-function RootShell({ children }: { children: ReactNode }) {
-  return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-        <HeadContent />
-        {/* Applies data-theme before first paint so there is no light/dark flash
-         * and the value matches what ThemeProvider computes on mount. */}
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
-      <body suppressHydrationWarning>
-        <ThemeProvider>
-          {children}
-          <Toaster position="bottom-right" richColors closeButton />
-        </ThemeProvider>
-        <Scripts />
-      </body>
-    </html>
-  );
-}
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   return (
+    <ThemeProvider>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         {/* Wording is loaded from the active localization release at runtime. */}
@@ -149,6 +118,8 @@ function RootComponent() {
           <Outlet />
         </LocalizationProvider>
       </AuthProvider>
+      <Toaster position="bottom-right" richColors closeButton />
     </QueryClientProvider>
+    </ThemeProvider>
   );
 }

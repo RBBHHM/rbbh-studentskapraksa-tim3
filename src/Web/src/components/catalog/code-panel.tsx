@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 /**
  * A multi-file source panel with a clipboard action.
  *
- * The sources handed to this component are imported with Vite's `?raw` loader,
+ * The sources handed to this component are imported with Webpack's `asset/source` rule,
  * so what a reader copies is byte-identical to what ships — there is no second,
  * hand-maintained copy of any snippet in the repository.
  */

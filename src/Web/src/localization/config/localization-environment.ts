@@ -1,9 +1,11 @@
 import { z } from "zod";
 
+import { runtimeConfig } from "../../runtime-config";
+
 /**
  * Localization environment configuration.
  *
- * Every knob is a `VITE_` variable so the delivery target can be changed per
+ * Every knob is a runtime variable so the delivery target can be changed per
  * environment without touching code. Nothing here is secret: Phrase and Azure
  * publication credentials live only in CI, never in the browser bundle.
  */
@@ -39,13 +41,12 @@ export type LocalizationEnvironment = z.infer<typeof environmentSchema> & {
 const DEFAULT_MANIFEST_URL = "/localization/manifests/development.json";
 
 function readEnv(): Record<string, unknown> {
-  const env = import.meta.env as Record<string, string | undefined>;
   const raw = {
-    manifestUrl: env["VITE_LOCALIZATION_MANIFEST_URL"] ?? DEFAULT_MANIFEST_URL,
-    requestTimeoutMs: env["VITE_LOCALIZATION_REQUEST_TIMEOUT_MS"],
-    manifestRevalidationMs: env["VITE_LOCALIZATION_MANIFEST_REVALIDATION_MS"],
-    enablePseudoLocale: env["VITE_ENABLE_PSEUDO_LOCALE"],
-    debug: env["VITE_LOCALIZATION_DEBUG"],
+    manifestUrl: runtimeConfig.LOCALIZATION_MANIFEST_URL || DEFAULT_MANIFEST_URL,
+    requestTimeoutMs: runtimeConfig.LOCALIZATION_REQUEST_TIMEOUT_MS,
+    manifestRevalidationMs: runtimeConfig.LOCALIZATION_MANIFEST_REVALIDATION_MS,
+    enablePseudoLocale: runtimeConfig.ENABLE_PSEUDO_LOCALE,
+    debug: runtimeConfig.LOCALIZATION_DEBUG,
   };
   // Drop unset values so Zod defaults apply instead of failing on "".
   return Object.fromEntries(
@@ -63,7 +64,7 @@ export function readLocalizationEnvironment(): LocalizationEnvironment {
     const details = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
     throw new Error(`Invalid localization environment configuration — ${details}`);
   }
-  const isDevelopment = import.meta.env.DEV === true;
+  const isDevelopment = (runtimeConfig.ENVIRONMENT || "development").toLowerCase() === "development";
   return {
     ...parsed.data,
     // Hard guarantee: pseudo-localization can never ship to production.

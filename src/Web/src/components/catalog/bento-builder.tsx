@@ -203,7 +203,12 @@ export function BentoBuilder() {
         <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           <Button
             variant="ghost"
-            onClick={() => setTiles((current) => [...current, newTile(current.length + 1, t)])}
+            onClick={() =>
+              setTiles((current) => [
+                ...current,
+                newTile(current.length + 1, (key) => t(key as never) as string),
+              ])
+            }
           >
             <Plus aria-hidden="true" /> {t("bentoBuilder.addTile")}
           </Button>

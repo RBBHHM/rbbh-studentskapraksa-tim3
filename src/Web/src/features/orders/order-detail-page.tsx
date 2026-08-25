@@ -32,7 +32,7 @@ interface Action {
   readonly suffix: string;
   readonly label: string;
   readonly danger?: boolean;
-  readonly fields?: readonly Field[];
+  readonly fields?: readonly Field[] | undefined;
   readonly capability?: string;
   readonly permission?: string;
   readonly roleStatus?: "appraiser-accept" | "appraiser-work" | "appraiser-original";
@@ -446,7 +446,7 @@ function Related({
   rows,
 }: {
   readonly title: string;
-  readonly rows?: readonly OrderRecord[];
+  readonly rows?: readonly OrderRecord[] | undefined;
 }) {
   return (
     <div className="rounded-sm border border-border-subtle bg-surface-default p-5">
@@ -471,7 +471,7 @@ function Related({
     </div>
   );
 }
-function StatusPanel({ title, data }: { readonly title: string; readonly data?: OrderRecord }) {
+function StatusPanel({ title, data }: { readonly title: string; readonly data?: OrderRecord | undefined }) {
   const root = ((data?.["data"] as OrderRecord | undefined) ?? data) as OrderRecord | undefined;
   return (
     <div className="rounded-sm border border-border-subtle bg-surface-default p-5">
@@ -495,7 +495,7 @@ function AppraiserPackagePanel({
   loading,
   onLoad,
 }: {
-  readonly data?: OrderRecord;
+  readonly data?: OrderRecord | undefined;
   readonly loading: boolean;
   readonly onLoad: () => void;
 }) {

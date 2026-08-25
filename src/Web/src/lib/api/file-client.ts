@@ -3,9 +3,10 @@ import { apiBaseUrl } from "./http-client";
 
 export async function downloadAuthenticatedFile(path: string, fallbackName: string) {
   const accessToken = await getAccessToken();
-  const response = await fetch(`${apiBaseUrl}${path}`, {
-    headers: accessToken ? { authorization: `Bearer ${accessToken}` } : undefined,
-  });
+  const response = await fetch(
+    `${apiBaseUrl}${path}`,
+    accessToken ? { headers: { authorization: `Bearer ${accessToken}` } } : {},
+  );
   if (!response.ok) throw new Error(`Preuzimanje nije uspjelo (${response.status}).`);
   const disposition = response.headers.get("content-disposition") ?? "";
   const match = /filename\*?=(?:UTF-8''|")?([^";]+)/i.exec(disposition);

@@ -8,7 +8,7 @@ import { pseudoLocaleCode, rtlDevelopmentLocaleCode } from "../config/localizati
  * ICU syntax and `{interpolation}` placeholders are preserved verbatim.
  *
  * Never available in production: the provider only registers it when
- * `VITE_ENABLE_PSEUDO_LOCALE=true` in a development build.
+ * `ENABLE_PSEUDO_LOCALE=true` in the runtime configuration.
  */
 
 const ACCENTS: Readonly<Record<string, string>> = {

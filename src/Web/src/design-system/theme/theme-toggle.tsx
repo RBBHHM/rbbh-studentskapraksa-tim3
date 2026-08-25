@@ -42,7 +42,7 @@ export function ThemeToggle({ className }: { className?: string }) {
             title={t(labelKey)}
             onClick={() => setTheme(value)}
             className={cn(
-              "flex size-8 items-center justify-center rounded-xs transition-colors duration-150 ease-standard",
+              "flex size-8 items-center justify-center rounded-xs bg-surface-raised transition-colors duration-150 ease-standard",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus-ring-color)]",
               active
                 ? "bg-surface-brand text-text-on-brand"

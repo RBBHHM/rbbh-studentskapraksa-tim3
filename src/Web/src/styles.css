@@ -1,7 +1,7 @@
-@import "tailwindcss" source(none);
-@source "../src";
 @import "./styles/fonts.css";
-@import "tw-animate-css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 /*
  * ============================================================================
@@ -777,7 +777,7 @@
  * ------------------------------------------------------------------------ */
 
 /* Editorial display type: large, confident, Amalia Black, tight tracking. */
-@utility text-display {
+.text-display {
   font-weight: var(--font-weight-black);
   line-height: var(--line-height-tight);
   letter-spacing: var(--letter-spacing-tighter);
@@ -785,7 +785,7 @@
 }
 
 /* Small all-caps eyebrow label used above section headings. */
-@utility text-eyebrow {
+.text-eyebrow {
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-wider);
@@ -794,23 +794,23 @@
 }
 
 /* Gable-Cross-derived 45deg leading rule used on section headers. */
-@utility brand-rule {
+.brand-rule {
   position: relative;
   padding-left: var(--space-5);
+}
 
-  &::before {
-    content: "";
-    position: absolute;
-    inset-inline-start: 0;
-    inset-block: 0.15em 0.15em;
-    width: var(--border-width-thick);
-    background-color: var(--rbi-yellow-400);
-    transform: skewX(-12deg);
-  }
+.brand-rule::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block: 0.15em 0.15em;
+  width: var(--border-width-thick);
+  background-color: var(--rbi-yellow-400);
+  transform: skewX(-12deg);
 }
 
 /* Diagonal repeating hatch derived from the Gable Cross diagonals. */
-@utility brand-hatch {
+.brand-hatch {
   background-image: repeating-linear-gradient(
     var(--brand-diagonal-angle),
     currentColor 0 1px,
@@ -818,11 +818,9 @@
   );
 }
 
-@utility focus-ring {
-  &:focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
-  }
+.focus-ring:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
 }
 
 /* ---------------------------------------------------------------------------
@@ -837,20 +835,20 @@
  * ------------------------------------------------------------------------ */
 
 /* Light veil — decorative panels sitting over brand colour or imagery. */
-@utility glass {
+.glass {
   background-color: color-mix(in srgb, var(--surface-default) 62%, transparent);
   backdrop-filter: blur(14px) saturate(140%);
   border-color: color-mix(in srgb, var(--rbi-white) 45%, var(--border-subtle));
 }
 
 /* Legible veil — sticky chrome that content scrolls underneath. */
-@utility glass-strong {
-  background-color: color-mix(in srgb, var(--surface-default) 85%, transparent);
-  backdrop-filter: blur(18px) saturate(150%);
+.glass-strong {
+  background-color: var(--surface-default);
+  backdrop-filter: none;
 }
 
 /* Brand-tinted veil, for accents that must stay unmistakably Raiffeisen. */
-@utility glass-brand {
+.glass-brand {
   background-color: color-mix(in srgb, var(--surface-brand) 70%, transparent);
   backdrop-filter: blur(14px) saturate(150%);
 }

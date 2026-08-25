@@ -48,7 +48,8 @@ export function RegistryShell() {
             className="flex min-w-0 items-center gap-3"
             aria-label={t("shell.homeLabel")}
           >
-            <RbiLogo className="h-9 w-auto" />
+            <RbiLogo variant="bankMono" className="h-9 w-auto dark:hidden" />
+            <RbiLogo variant="bankYellowInverse" className="hidden h-9 w-auto dark:block" />
             <span className="hidden truncate border-l border-border-subtle pl-3 text-sm font-bold sm:block">
               {t("shell.product")}
             </span>

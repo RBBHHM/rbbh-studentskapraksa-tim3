@@ -224,7 +224,7 @@
     "steps": {
       "build": {
         "title": "Build",
-        "body": "Vite compiles React into static browser files."
+        "body": "Webpack compiles React into static browser files without Vite or esbuild."
       },
       "shell": {
         "title": "Serve",
@@ -236,7 +236,7 @@
       },
       "api": {
         "title": "Read data",
-        "body": "React calls /api; in development Vite forwards that call to .NET on port 5080."
+        "body": "React calls relative /api routes; in development Webpack Dev Server forwards them to .NET."
       }
     }
   },
@@ -250,13 +250,13 @@
       },
       "framework": {
         "area": "Framework",
-        "choice": "TanStack Start v1",
-        "because": "Typed file-based routing in SPA mode."
+        "choice": "React 19 + TanStack Router",
+        "because": "Typed client-side routing with a static IIS artifact."
       },
       "build": {
         "area": "Build",
-        "choice": "Vite 7",
-        "because": "Fast HMR; ?raw imports quote real source."
+        "choice": "Webpack 5 + ts-loader",
+        "because": "No native bundler executable; HMR, source imports and deterministic IIS output."
       },
       "styling": {
         "area": "Styling",

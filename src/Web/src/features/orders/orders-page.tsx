@@ -430,9 +430,9 @@ const formatDate = (v: unknown) =>
 interface OptionItem {
   readonly value: string;
   readonly label: string;
-  readonly id?: number;
-  readonly cityId?: number;
-  readonly address?: string;
+  readonly id?: number | undefined;
+  readonly cityId?: number | undefined;
+  readonly address?: string | undefined;
 }
 async function loadOptions(path: string, valueField?: "name" | "code"): Promise<OptionItem[]> {
   const raw = await apiClient.getLegacy<unknown>(path);
@@ -482,7 +482,7 @@ function OptionSelect({
   onChange,
   required = false,
 }: {
-  readonly options?: readonly OptionItem[];
+  readonly options?: readonly OptionItem[] | undefined;
   readonly value: string | number;
   readonly onChange: (value: string) => void;
   readonly required?: boolean;

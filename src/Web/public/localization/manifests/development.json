@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "releaseId": "2026.08.09-001",
-  "defaultLocale": "bs",
+  "releaseId": "2026.08.24-001",
+  "defaultLocale": "en",
   "fallbackLocale": "en",
   "supportedLocales": [
     {
@@ -14,7 +14,7 @@
       "code": "de",
       "displayNameKey": "locales.de",
       "direction": "ltr",
-      "enabled": false
+      "enabled": true
     },
     {
       "code": "en",
@@ -41,5 +41,5 @@
     "ui-library",
     "validation"
   ],
-  "publishedAt": "2026-08-09T17:05:53.695Z"
+  "publishedAt": "2026-08-24T15:22:02.269Z"
 }

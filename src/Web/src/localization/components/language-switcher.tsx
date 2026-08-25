@@ -42,7 +42,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
         value={locale}
         onChange={(event) => changeLocale(event.target.value)}
         className={cn(
-          "h-9 min-w-0 max-w-[10rem] rounded-sm border border-border-subtle bg-transparent px-2 text-sm font-medium",
+          "h-9 min-w-0 max-w-[10rem] rounded-sm border border-border-subtle bg-surface-raised px-2 text-sm font-medium",
           "text-text-primary transition-colors duration-150 ease-standard hover:border-border-default",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--focus-ring-color)]",
         )}

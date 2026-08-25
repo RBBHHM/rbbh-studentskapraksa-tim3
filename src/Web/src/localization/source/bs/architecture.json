@@ -221,7 +221,7 @@
     "steps": {
       "build": {
         "title": "Build",
-        "body": "Vite pretvara React u statičke fajlove za preglednik."
+        "body": "Webpack pretvara React u statičke fajlove bez Vitea ili esbuilda."
       },
       "shell": {
         "title": "Posluživanje",
@@ -233,7 +233,7 @@
       },
       "api": {
         "title": "Čitanje podataka",
-        "body": "React zove /api; u razvoju Vite prosljeđuje taj poziv .NET-u na portu 5080."
+        "body": "React zove relativne /api rute; u razvoju ih Webpack Dev Server prosljeđuje .NET-u."
       }
     }
   },
@@ -247,13 +247,13 @@
       },
       "framework": {
         "area": "Framework",
-        "choice": "TanStack Start v1",
-        "because": "Tipizirano rutiranje po fajlovima u SPA načinu rada."
+        "choice": "React 19 + TanStack Router",
+        "because": "Tipizirano klijentsko rutiranje i statički IIS paket."
       },
       "build": {
         "area": "Build",
-        "choice": "Vite 7",
-        "because": "Brz HMR; ?raw uvozi citiraju pravi kod."
+        "choice": "Webpack 5 + ts-loader",
+        "because": "Bez native bundler izvršnog fajla; HMR, uvoz izvornog koda i determinističan IIS rezultat."
       },
       "styling": {
         "area": "Stilizacija",

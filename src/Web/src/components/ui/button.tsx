@@ -55,7 +55,7 @@ const buttonVariants = cva(
           "active:bg-[var(--action-corporate-background-active)]",
         ],
         ghost: [
-          "bg-transparent text-text-primary",
+          "bg-surface-default text-text-primary",
           "hover:bg-[var(--action-tertiary-background)]",
           "active:bg-[var(--action-tertiary-background-hover)]",
         ],

@@ -104,7 +104,10 @@ public static class DependencyInjection
         // ── Role Definitions (SQL Server + Keycloak sync) ─────────────────────
         services.AddScoped<IRoleDefinitionService, RoleDefinitionService>();
         services.AddScoped<IPermissionCatalogService, PermissionCatalogService>();
-        services.AddScoped<IKeycloakRoleSyncService, KeycloakRoleSyncService>();
+        if (configuredKeycloak)
+            services.AddScoped<IKeycloakRoleSyncService, KeycloakRoleSyncService>();
+        else
+            services.AddSingleton<IKeycloakRoleSyncService, NullKeycloakRoleSyncService>();
 
         // ── User Suspension ───────────────────────────────────────────────────
         services.AddScoped<IUserSuspensionService, UserSuspensionService>();

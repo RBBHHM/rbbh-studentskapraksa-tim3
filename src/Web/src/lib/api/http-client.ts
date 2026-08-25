@@ -1,5 +1,6 @@
 import { getAccessToken } from "../auth/keycloak";
 import { getActiveRole } from "../auth/active-role";
+import { runtimeConfig } from "../../runtime-config";
 
 /** One wire format for every successful and failed application API response. */
 export interface ApiEnvelope<T> {
@@ -31,8 +32,7 @@ export class ApiError extends Error {
   }
 }
 
-export const apiBaseUrl: string =
-  (import.meta.env["VITE_API_BASE_URL"] as string | undefined)?.replace(/\/$/, "") ?? "";
+export const apiBaseUrl: string = runtimeConfig.API_BASE_URL?.replace(/\/$/, "") ?? "";
 
 const REQUEST_TIMEOUT_MS = 15_000;
 export type QueryValue = string | number | boolean | undefined | null;

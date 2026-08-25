@@ -136,7 +136,10 @@ const sideNavCode = `const sections = [
 
 function SideNavShowcase() {
   const { t } = useTranslation("components");
-  const sideNavSections = React.useMemo(() => getSideNavSections(t), [t]);
+  const sideNavSections = React.useMemo(
+    () => getSideNavSections((key) => t(key as never) as string),
+    [t],
+  );
   const [activeId, setActiveId] = React.useState("accounts");
   const [collapsed, setCollapsed] = React.useState(false);
 
@@ -205,7 +208,10 @@ function SideNavShowcase() {
 
 function DrawerNavShowcase() {
   const { t } = useTranslation("components");
-  const sideNavSections = React.useMemo(() => getSideNavSections(t), [t]);
+  const sideNavSections = React.useMemo(
+    () => getSideNavSections((key) => t(key as never) as string),
+    [t],
+  );
   return (
     <Example
       title={t("navigationSection.drawer.title")}

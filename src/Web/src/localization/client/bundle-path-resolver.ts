@@ -18,7 +18,7 @@ export function localizationRootFromManifestUrl(manifestUrl: string): string {
   const index = manifestUrl.indexOf(marker);
   if (index === -1) {
     throw new Error(
-      `VITE_LOCALIZATION_MANIFEST_URL must contain "/manifests/" — received "${manifestUrl}"`,
+      `LOCALIZATION_MANIFEST_URL must contain "/manifests/" — received "${manifestUrl}"`,
     );
   }
   return manifestUrl.slice(0, index);

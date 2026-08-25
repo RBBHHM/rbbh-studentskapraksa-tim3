@@ -1,11 +1,14 @@
 import Keycloak from "keycloak-js";
+import { runtimeConfig } from "../../runtime-config";
 
-const keycloakUrl = import.meta.env["VITE_KEYCLOAK_URL"] as string | undefined;
-const keycloakRealm = import.meta.env["VITE_KEYCLOAK_REALM"] as string | undefined;
-const keycloakClientId = import.meta.env["VITE_KEYCLOAK_CLIENT_ID"] as string | undefined;
+const keycloakUrl = runtimeConfig.KEYCLOAK_URL;
+const keycloakRealm = runtimeConfig.KEYCLOAK_REALM;
+const keycloakClientId = runtimeConfig.KEYCLOAK_CLIENT_ID;
+const keycloakEnabled =
+  runtimeConfig.KEYCLOAK_ENABLED?.trim().toLowerCase() === "true";
 
 export const isAuthenticationConfigured = Boolean(
-  keycloakUrl && keycloakRealm && keycloakClientId,
+  keycloakEnabled && keycloakUrl && keycloakRealm && keycloakClientId,
 );
 
 const keycloak = new Keycloak({

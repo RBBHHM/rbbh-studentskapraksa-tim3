@@ -53,7 +53,7 @@ export function NotificationsPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button
-            variant={unreadOnly ? "default" : "secondary"}
+            variant={unreadOnly ? "primary" : "secondary"}
             onClick={() => setUnreadOnly((value) => !value)}
           >
             {bt("Samo nepročitane", "Unread only")}
