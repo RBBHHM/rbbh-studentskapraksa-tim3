@@ -63,5 +63,5 @@
 
 - Application: 1.712 prolaznih; Infrastructure: 79; API: 181 — ukupno 1.972 prolazna testa.
 - E2E paket sadrži 72 UI scenarija, ali zahtijeva instaliran Playwright Chromium i pokrenute servise; bez browser executablea testovi ne mogu početi.
-- Pokretanje bez UI E2E: `dotnet test tests/Application.Tests; dotnet test tests/Infrastructure.Tests; dotnet test tests/Api.Tests`.
+- Pokretanje bez UI E2E: `dotnet test PropertyValuation/Tests/Application.Tests; dotnet test PropertyValuation/Tests/Infrastructure.Tests; dotnet test PropertyValuation/Tests/Api.Tests`.
 - Frontend: `cd src/Web; pnpm test; pnpm build`.

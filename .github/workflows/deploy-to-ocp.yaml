@@ -124,7 +124,9 @@ jobs:
 
           oc patch deployment/${{ vars.IMAGE_NAME }} -p "{\"spec\":{\"template\":{\"spec\":{\"containers\":[{\"name\":\"${{ vars.IMAGE_NAME }}\",\"imagePullPolicy\":\"Always\"}]}}}}"
 
-          oc set env deployment/${{ vars.IMAGE_NAME }} TZ=Europe/Sarajevo ASPNETCORE_ENVIRONMENT=${{ inputs.environment == 'PROD' && 'Production' || 'Development' }} ASPNETCORE_URLS=http://+:8080
+          oc set volume deployment/${{ vars.IMAGE_NAME }} --add --overwrite --configmap-name='ca-certificates' --name=ca-certificates --mount-path=/etc/ssl/certs/aditional-certs/
+
+          oc set env deployment/${{ vars.IMAGE_NAME }} TZ=Europe/Sarajevo ASPNETCORE_ENVIRONMENT=${{ inputs.environment == 'PROD' && 'Production' || 'Development' }} ASPNETCORE_URLS=http://+:8080 SSL_CERT_DIR=/etc/ssl/certs/aditional-certs/
 
           sleep 20
 

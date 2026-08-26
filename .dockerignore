@@ -2,8 +2,13 @@
 .git
 .github
 .research
+src/
+docs/
+scripts/
 
 node_modules
+artifacts
+dist
 Makefile
 README.md
 CLAUDE.md
@@ -15,8 +20,8 @@ CLAUDE.md
 **/obj/
 **/bin/
 
-# Exclude test projects from production images
-src/Api.Tests/
+# Exclude backend test projects from production images
+PropertyValuation/Tests/
 
 # Exclude local SQLite databases
 *.db

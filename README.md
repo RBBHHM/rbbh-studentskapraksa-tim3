@@ -4,12 +4,13 @@ Poslovna aplikacija za kompletan tok procjene kolaterala: kreiranje naloga, dodj
 
 ## Struktura
 
-- `src/Domain` — poslovni entiteti i pravila bez infrastrukturnih zavisnosti.
-- `src/Application` — use-case ugovori, komande, upiti i validacija.
-- `src/Infrastructure` — EF Core, SQL Server, dokumenti, audit, Keycloak adapteri i seed.
-- `src/Api` — .NET HTTP ulaz, OpenAPI, health i sastavljanje aplikacije.
+- `PropertyValuation/PropertyValuation.csproj` — glavni .NET/OCP servis.
+- `PropertyValuation/Domain` — poslovni entiteti i pravila bez infrastrukturnih zavisnosti.
+- `PropertyValuation/Application` — use-case ugovori, komande, upiti i validacija.
+- `PropertyValuation/Infrastructure` — EF Core, SQL Server, dokumenti, audit, Keycloak adapteri i seed.
+- `PropertyValuation/` — sav backend kod, konfiguracija, Dockerfile i backend testovi.
 - `src/Web` — React frontend, dizajn sistem, lokalizacija i jedinstveni HTTP klijent.
-- `tests` — domenske, aplikacijske, infrastrukturne, API i E2E provjere.
+- `PropertyValuation/Tests` — domenske, aplikacijske, infrastrukturne, API i E2E provjere.
 
 ## Lokalno pokretanje
 
@@ -52,11 +53,13 @@ Alternativno se koriste `COLLATERAL_APPRAISAL_SERVER_NAME`, `COLLATERAL_APPRAISA
 ## Provjera i isporuka
 
 ```powershell
-dotnet build RBBH.CollateralAppraisal.slnx --configuration Release
-dotnet test RBBH.CollateralAppraisal.slnx --configuration Release
+dotnet build PropertyValuation/PropertyValuation.slnx --configuration Release
+dotnet test PropertyValuation/PropertyValuation.slnx --configuration Release
 cd src/Web
 pnpm lint
 pnpm build
 ```
 
 Backend ide na OCP, frontend kao statički IIS paket. Više: [arhitektura](docs/architecture/README.md), [lokalni razvoj](docs/development/LOCAL-DEVELOPMENT.md), [konvencije](docs/CONVENTIONS.md) i [deployment](docs/deployment/OCP-IIS.md).
+
+GitHub Environment koristi `PROJECT_PATH=PropertyValuation`, `SOLUTION_PATH=PropertyValuation.csproj` i `NUGET_CONFIG_PATH=nuget.config`.
