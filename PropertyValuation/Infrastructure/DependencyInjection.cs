@@ -58,19 +58,41 @@ public static class DependencyInjection
         var configuredKeycloak = configuration.GetValue<bool>("Keycloak:Enabled") &&
             !string.IsNullOrWhiteSpace(configuration["Keycloak:Authority"]) &&
             !string.IsNullOrWhiteSpace(configuration["Keycloak:Audience"]);
+        var useInMemoryDatabase = env?.IsEnvironment("Testing") == true;
 
         if (env?.IsEnvironment("Testing") != true)
         {
-            var connectionString = ConnectionHelper.IsConfigured(configuration)
+            var databaseConfigured = ConnectionHelper.IsConfigured(configuration);
+            var connectionString = databaseConfigured
                 ? ConnectionHelper.BuildConnection(configuration)
                 : null;
-            if (env?.IsDevelopment() != true && string.IsNullOrWhiteSpace(connectionString))
+            string? fallbackReason = null;
+
+            if (databaseConfigured && env?.IsDevelopment() == true &&
+                !ConnectionHelper.CanConnect(connectionString!, out fallbackReason))
+            {
+                services.AddSingleton(new DatabaseStartupWarning(
+                    "Konfigurisani SQL Server trenutno nije dostupan. " +
+                    "Aplikacija koristi privremenu seedovanu InMemory bazu; podaci će nestati nakon gašenja API-ja. " +
+                    $"Razlog: {fallbackReason}"));
+            }
+            else if (!databaseConfigured && env?.IsDevelopment() == true)
+            {
+                services.AddSingleton(new DatabaseStartupWarning(
+                    "SQL Server nije konfigurisan. Aplikacija koristi privremenu seedovanu InMemory bazu; " +
+                    "podatke postavite kroz .env kada želite trajno čuvanje u SSMS bazi."));
+            }
+
+            useInMemoryDatabase = env?.IsDevelopment() == true &&
+                (!databaseConfigured || fallbackReason is not null);
+
+            if (env?.IsDevelopment() != true && !databaseConfigured)
                 throw new InvalidOperationException(
                     "SQL Server nije konfigurisan. Postavite Database__ServerName i Database__Name.");
 
             services.AddDbContext<ApplicationDbContext>(options =>
             {
-                if (env?.IsDevelopment() == true && string.IsNullOrWhiteSpace(connectionString))
+                if (useInMemoryDatabase)
                 {
                     options.UseInMemoryDatabase("collateral-appraisal-local");
                     return;
@@ -140,7 +162,7 @@ public static class DependencyInjection
         services.AddScoped<IQuoteRequestService, QuoteRequestService>();
         services.AddScoped<IInvoiceWorkflowService, InvoiceWorkflowService>();
         services.AddScoped<IReportService, Reports.ReportService>();
-        if (env?.IsDevelopment() == true && !ConnectionHelper.IsConfigured(configuration))
+        if (useInMemoryDatabase)
             services.AddSingleton<IDistributedJobLock, InMemoryJobLock>();
         else
             services.AddScoped<IDistributedJobLock, SqlServerJobLock>();

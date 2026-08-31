@@ -154,10 +154,10 @@ namespace RBBH.CollateralAppraisal.Infrastructure.Persistence.Migrations
                     IsSystem = table.Column<bool>(type: "bit", nullable: false),
                     CreatedByUserId = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true),
                     UpdatedByUserId = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true),
-                    DeletedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
+                    DeletedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                     DeletedByUserId = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true),
-                    CreatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "timestamp with time zone", nullable: true)
+                    CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -756,7 +756,7 @@ namespace RBBH.CollateralAppraisal.Infrastructure.Persistence.Migrations
                 table: "codebook_values",
                 columns: new[] { "CodebookKey", "Code" },
                 unique: true,
-                filter: "\"DeletedAt\" IS NULL");
+                filter: "[DeletedAt] IS NULL");
 
             migrationBuilder.CreateIndex(
                 name: "ix_codebooks_category",
@@ -773,7 +773,7 @@ namespace RBBH.CollateralAppraisal.Infrastructure.Persistence.Migrations
                 table: "codebooks",
                 column: "Code",
                 unique: true,
-                filter: "\"DeletedAt\" IS NULL");
+                filter: "[DeletedAt] IS NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_document_templates_category",

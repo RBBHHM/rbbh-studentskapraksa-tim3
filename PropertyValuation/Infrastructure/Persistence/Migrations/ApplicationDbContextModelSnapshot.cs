@@ -386,14 +386,14 @@ namespace RBBH.CollateralAppraisal.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("CreatedByUserId")
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
 
                     b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("DeletedByUserId")
                         .HasMaxLength(128)
@@ -415,7 +415,7 @@ namespace RBBH.CollateralAppraisal.Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(250)");
 
                     b.Property<DateTime?>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("UpdatedByUserId")
                         .HasMaxLength(128)
@@ -429,7 +429,7 @@ namespace RBBH.CollateralAppraisal.Infrastructure.Persistence.Migrations
                     b.HasIndex("Code")
                         .IsUnique()
                         .HasDatabaseName("uix_codebooks_code_active")
-                        .HasFilter("\"DeletedAt\" IS NULL");
+                        .HasFilter("[DeletedAt] IS NULL");
 
                     b.HasIndex("IsActive")
                         .HasDatabaseName("ix_codebooks_is_active");
@@ -516,7 +516,7 @@ namespace RBBH.CollateralAppraisal.Infrastructure.Persistence.Migrations
                     b.HasIndex("CodebookKey", "Code")
                         .IsUnique()
                         .HasDatabaseName("uix_codebook_values_key_code_active")
-                        .HasFilter("\"DeletedAt\" IS NULL");
+                        .HasFilter("[DeletedAt] IS NULL");
 
                     b.HasIndex("CodebookKey", "IsActive")
                         .HasDatabaseName("ix_codebook_values_key_active");
@@ -947,6 +947,7 @@ namespace RBBH.CollateralAppraisal.Infrastructure.Persistence.Migrations
                         .HasColumnName("appraisal_delivered_to_co_at");
 
                     b.Property<decimal?>("AppraisalFee")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("appraisal_fee");
 
@@ -1259,10 +1260,12 @@ namespace RBBH.CollateralAppraisal.Infrastructure.Persistence.Migrations
                         .HasColumnName("signed_documents_received_at");
 
                     b.Property<decimal?>("SquareMetersCommercial")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("square_meters_commercial");
 
                     b.Property<decimal?>("SquareMetersResidential")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("square_meters_residential");
 

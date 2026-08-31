@@ -49,7 +49,7 @@ public sealed class CodebookValueConfiguration : IEntityTypeConfiguration<Codebo
         // Jedinstvenost Code-a unutar CodebookKey-a — samo za neobrisane vrijednosti (parcijalni indeks)
         builder.HasIndex(x => new { x.CodebookKey, x.Code })
                .IsUnique()
-               .HasFilter("\"DeletedAt\" IS NULL")
+               .HasFilter("[DeletedAt] IS NULL")
                .HasDatabaseName("uix_codebook_values_key_code_active");
 
         // Indeks za dropdown upit: WHERE codebook_key = 'X' AND is_active = true
