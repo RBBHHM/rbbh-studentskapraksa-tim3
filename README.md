@@ -33,7 +33,15 @@ Nitro i esbuild nisu instalirani niti se pokreće `esbuild.exe`. `pnpm dev`
 generiše runtime konfiguraciju i prosljeđuje relativne API rute na port 5002.
 Za privremene portove koriste se `WEB_PORT` i `API_PROXY_TARGET`.
 
-Development bez SQL Server postavki koristi seedovanu InMemory bazu. Bez Keycloak postavki koristi se lokalni identitet uz upozorenje. Produkcija zahtijeva stvarnu bazu i autentifikaciju.
+Development bez SQL Server postavki koristi seedovanu InMemory bazu. Ako je SQL
+konfigurisan, ali privremeno nedostupan zbog mreže/VPN-a, API prijavi warning i
+također pređe na InMemory; pri sljedećem pokretanju ponovo pokušava SQL vezu.
+Bez Keycloak postavki koristi se lokalni identitet uz upozorenje. Produkcija
+zahtijeva stvarnu bazu i autentifikaciju i nema InMemory fallback.
+
+Lokalne vrijednosti se drže isključivo u gitignored `.env` fajlu u korijenu
+repozitorija. API ga sam pronalazi i pri direktnom `dotnet run`; stvarne OCP
+environment varijable uvijek imaju prednost i nikada se ne ispisuju u log.
 
 Frontend uključuje Keycloak samo kada je `KEYCLOAK_ENABLED=true` i kada su
 `KEYCLOAK_URL`, `KEYCLOAK_REALM` i `KEYCLOAK_CLIENT_ID` popunjeni. Vrijednosti
@@ -46,7 +54,7 @@ stvarnu autentifikaciju.
 
 ```powershell
 $env:Database__ServerName='localhost\SQLEXPRESS'
-$env:Database__Name='PropertyValuation_Local'
+$env:Database__Name='PropertyValuationDB'
 $env:Database__IntegratedSecurity='true'
 ```
 

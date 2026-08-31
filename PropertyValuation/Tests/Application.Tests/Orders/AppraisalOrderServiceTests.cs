@@ -709,9 +709,8 @@ public sealed class AppraisalOrderServiceTests : IDisposable
     {
         // ASP.NET model binding parsira query-string datume ("?createdFrom=2026-06-14")
         // u DateTime sa Kind=Unspecified. AppraisalOrderService mora ovo normalizovati
-        // na Utc prije poreenja sa "created_at" (timestamptz kolona)  u suprotnom
-        // SQL Server provider baca "Cannot write DateTime with Kind=Unspecified to SQL Server type
-        // 'timestamp with time zone'" na pravoj bazi (InMemory provider ovo ne provjerava).
+        // na UTC prije poređenja sa SQL Server "created_at" kolonom. InMemory provider
+        // ne provjerava razlike u ponašanju relacijskog providera.
         await _sut.CreateAsync(ValidRequest());
 
         var today = DateTime.SpecifyKind(DateTime.UtcNow.Date, DateTimeKind.Unspecified);

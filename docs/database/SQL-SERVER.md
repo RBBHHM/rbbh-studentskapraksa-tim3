@@ -4,22 +4,26 @@ Jedini vanjski način konfiguracije baze je:
 
 ```text
 Database__ServerName=SQL-SERVER-ILI-SERVER,1433
-Database__Name=PropertyValuation
+Database__Name=PropertyValuationDB
 Database__IntegratedSecurity=false
 Database__User=<OCP Secret>
 Database__Password=<OCP Secret>
 ```
 
 Za lokalni SSMS/Windows identitet koristite `localhost\SQLEXPRESS`, naziv
-`PropertyValuation_Local` i `Database__IntegratedSecurity=true`. Prazni
+`PropertyValuationDB` i `Database__IntegratedSecurity=true`. Prazni
 ServerName i Name u Developmentu biraju seedovanu InMemory bazu. Djelimična
 konfiguracija je greška, a Production bez SQL konfiguracije ne starta.
+
+U Developmentu se konfigurisana veza kratko provjerava pri startupu. Ako SQL
+Server nije dostupan zbog mreže/VPN-a, aplikacija ispisuje warning i koristi
+seedovanu InMemory bazu. Production nikada ne prelazi na InMemory.
 
 Nakon izmjene EF modela generišite i commitujte migraciju:
 
 ```powershell
 $env:Database__ServerName='localhost\SQLEXPRESS'
-$env:Database__Name='PropertyValuation_Local'
+$env:Database__Name='PropertyValuationDB'
 $env:Database__IntegratedSecurity='true'
 dotnet ef migrations add NazivPromjene `
   --project PropertyValuation/Infrastructure/RBBH.CollateralAppraisal.Infrastructure.csproj `

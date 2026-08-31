@@ -1,8 +1,10 @@
 # Konfiguracija okruženja
 
-Lokalno kopirajte `.env.example` u `.env`. Fajl `.env` je gitignored, a
-`scripts/dev-api.cmd` ga učitava prije pokretanja backenda. Stvarne lozinke ne
-upisujte u `appsettings.json`, dokumentaciju ni primjer konfiguracije.
+Lokalno kopirajte `.env.example` u `.env` u korijenu repozitorija. Fajl `.env`
+je gitignored; učitavaju ga i API pri direktnom `dotnet run` i
+`scripts/dev-api.cmd`. OCP environment varijable imaju prednost nad `.env`
+vrijednostima. Stvarne lozinke ne upisujte u `appsettings.json`, dokumentaciju
+ni primjer konfiguracije.
 
 ## Backend/OCP
 
@@ -10,7 +12,7 @@ upisujte u `appsettings.json`, dokumentaciju ni primjer konfiguracije.
 |---|---:|---|
 | `ASPNETCORE_ENVIRONMENT` | da | `Development`, `Staging` ili `Production`. |
 | `Database__ServerName` | produkcija | SQL Server/instance. |
-| `Database__Name` | produkcija | Naziv baze, npr. `PropertyValuation`. |
+| `Database__Name` | produkcija | Naziv baze, npr. `PropertyValuationDB`. |
 | `Database__IntegratedSecurity` | ne | `true` za Windows identitet; na OCP obično `false`. |
 | `Database__User` / `Database__Password` | SQL auth | OCP Secret. |
 | `Keycloak__Enabled` | produkcija | Uključuje JWT bearer validaciju. |

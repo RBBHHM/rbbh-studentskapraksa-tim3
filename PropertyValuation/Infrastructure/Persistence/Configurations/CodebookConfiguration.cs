@@ -36,16 +36,16 @@ public class CodebookConfiguration : IEntityTypeConfiguration<Codebook>
 
         builder.Property(x => x.CreatedAt)
                .IsRequired()
-               .HasColumnType("timestamp with time zone");
+               .HasColumnType("datetime2");
         builder.Property(x => x.UpdatedAt)
-               .HasColumnType("timestamp with time zone");
+               .HasColumnType("datetime2");
         builder.Property(x => x.DeletedAt)
-               .HasColumnType("timestamp with time zone");
+               .HasColumnType("datetime2");
 
         // Unique: Code jedinstven unutar non-deleted šifarnika
         builder.HasIndex(x => x.Code)
                .IsUnique()
-               .HasFilter("\"DeletedAt\" IS NULL")
+               .HasFilter("[DeletedAt] IS NULL")
                .HasDatabaseName("uix_codebooks_code_active");
 
         builder.HasIndex(x => x.IsActive)

@@ -52,8 +52,54 @@ public static class ConnectionHelper
         return builder.ConnectionString;
     }
 
+    public static bool CanConnect(string connectionString, out string? failureReason)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+
+        var probeBuilder = new SqlConnectionStringBuilder(connectionString)
+        {
+            ConnectTimeout = 3,
+            ConnectRetryCount = 0,
+            Pooling = false
+        };
+
+        var probe = Task.Run(() =>
+        {
+            try
+            {
+                using var connection = new SqlConnection(probeBuilder.ConnectionString);
+                connection.Open();
+                return (Connected: true, Reason: (string?)null);
+            }
+            catch (SqlException exception)
+            {
+                return (Connected: false, Reason: $"SQL veza nije uspostavljena (kod {exception.Number}).");
+            }
+            catch (TimeoutException)
+            {
+                return (Connected: false, Reason: "Isteklo je vrijeme za povezivanje sa SQL Serverom.");
+            }
+            catch (InvalidOperationException)
+            {
+                return (Connected: false, Reason: "SQL konfiguracija nije važeća.");
+            }
+        });
+
+        if (!probe.Wait(TimeSpan.FromSeconds(5)))
+        {
+            failureReason = "Isteklo je vrijeme za povezivanje sa SQL Serverom.";
+            return false;
+        }
+
+        var result = probe.GetAwaiter().GetResult();
+        failureReason = result.Reason;
+        return result.Connected;
+    }
+
     private static string Required(Func<string, string?> readSetting, string key) =>
         string.IsNullOrWhiteSpace(readSetting(key))
             ? throw new InvalidOperationException($"Required database setting '{key}' is missing or empty.")
             : readSetting(key)!;
 }
+
+public sealed record DatabaseStartupWarning(string Message);

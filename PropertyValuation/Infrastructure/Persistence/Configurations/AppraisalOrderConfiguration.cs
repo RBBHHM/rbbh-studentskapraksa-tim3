@@ -108,7 +108,7 @@ public sealed class AppraisalOrderConfiguration : IEntityTypeConfiguration<Appra
         builder.Property(x => x.CoOpinionSentToAmAt).HasColumnName("co_opinion_sent_to_am_at");
 
         // ── Protokol polja (spec DIO_2) ───────────────────────────────────
-        builder.Property(x => x.AppraisalFee).HasColumnName("appraisal_fee");
+        builder.Property(x => x.AppraisalFee).HasColumnName("appraisal_fee").HasPrecision(18, 2);
         builder.Property(x => x.CollateralStatus).HasColumnName("collateral_status").HasMaxLength(100);
         builder.Property(x => x.OrderSentToAppraiserAt).HasColumnName("order_sent_to_appraiser_at");
         builder.Property(x => x.SignedDocumentsReceivedAt).HasColumnName("signed_documents_received_at");
@@ -118,8 +118,8 @@ public sealed class AppraisalOrderConfiguration : IEntityTypeConfiguration<Appra
         builder.Property(x => x.CorrectedAppraisalReceivedAt).HasColumnName("corrected_appraisal_received_at");
 
         // ── PL-specifična polja (m² poslovnog/stambenog dijela) ──────────────
-        builder.Property(x => x.SquareMetersCommercial).HasColumnName("square_meters_commercial");
-        builder.Property(x => x.SquareMetersResidential).HasColumnName("square_meters_residential");
+        builder.Property(x => x.SquareMetersCommercial).HasColumnName("square_meters_commercial").HasPrecision(18, 2);
+        builder.Property(x => x.SquareMetersResidential).HasColumnName("square_meters_residential").HasPrecision(18, 2);
 
         builder.HasIndex(x => x.OrderNumber).IsUnique();
         builder.HasIndex(x => x.Status);

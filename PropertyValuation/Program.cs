@@ -1,5 +1,14 @@
+using dotenv.net;
 using RBBH.CollateralAppraisal.Api.Extensions;
 using RBBH.CollateralAppraisal.Infrastructure.Auth;
+using RBBH.CollateralAppraisal.Infrastructure.Persistence;
+
+// Isti lokalni konfiguracijski tok kao u ostalim aplikacijama: vrijednosti iz
+// gitignored .env fajla postaju standardne .NET environment varijable.
+DotEnv.Load(options: new DotEnvOptions(
+    overwriteExistingVars: false,
+    probeForEnv: true,
+    probeLevelsToSearch: 4));
 
 using dotenv.net;
 
@@ -12,12 +21,6 @@ Console.WriteLine($"Password: {Environment.GetEnvironmentVariable("Database__Pas
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Lokalni override kredencijala — učitava se NAKON appsettings.Development.json.
-// Fajl appsettings.Development.Local.json je gitignored i sadrži stvarne lozinke/secret-e.
-// Kopiraj PropertyValuation/appsettings.Development.Local.json.example i popuni.
-builder.Configuration
-    .AddJsonFile("appsettings.Development.Local.json", optional: true, reloadOnChange: false);
-
 builder.Services.AddApiServices(builder.Configuration);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddOpenApi();
@@ -27,6 +30,10 @@ var app = builder.Build();
 var authentication = app.Services.GetRequiredService<AuthenticationStartupStatus>();
 if (!authentication.KeycloakEnabled)
     app.Logger.LogWarning("{AuthenticationStatus}", authentication.Message);
+
+var databaseWarning = app.Services.GetService<DatabaseStartupWarning>();
+if (databaseWarning is not null)
+    app.Logger.LogWarning("{DatabaseWarning}", databaseWarning.Message);
 
 await app.ApplyMigrationsAsync();
 
