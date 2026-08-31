@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "releaseId": "2026.08.24-001",
+  "releaseId": "2026.08.31-001",
   "defaultLocale": "en",
   "fallbackLocale": "en",
   "supportedLocales": [
@@ -41,5 +41,5 @@
     "ui-library",
     "validation"
   ],
-  "publishedAt": "2026-08-24T15:22:02.269Z"
+  "publishedAt": "2026-08-31T13:32:01.156Z"
 }

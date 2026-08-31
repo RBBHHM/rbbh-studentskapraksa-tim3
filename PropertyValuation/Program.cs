@@ -1,6 +1,15 @@
 using RBBH.CollateralAppraisal.Api.Extensions;
 using RBBH.CollateralAppraisal.Infrastructure.Auth;
 
+using dotenv.net;
+
+DotEnv.Load();
+
+Console.WriteLine($"Server: {Environment.GetEnvironmentVariable("Database__ServerName")}");
+Console.WriteLine($"Database: {Environment.GetEnvironmentVariable("Database__Name")}");
+Console.WriteLine($"User: {Environment.GetEnvironmentVariable("Database__User")}");
+Console.WriteLine($"Password: {Environment.GetEnvironmentVariable("Database__Password")}");
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Lokalni override kredencijala — učitava se NAKON appsettings.Development.json.
