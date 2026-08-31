@@ -1,13 +1,35 @@
-# SQL Server i SSMS
+# SQL Server, SSMS i EF Core migracije
 
-Tema 3 koristi Microsoft SQL Server za EF Core i SQL Server primitives za distribuirani lock i atomske brojače. Bez konfiguracije u Development okruženju koristi se EF Core InMemory baza. Tada se seeduju poslovnice, šifarnici, role, vještaci, narudžbe, dokumentni šabloni i dijeljeni dokumenti.
-
-## Windows prijava
+Jedini vanjski način konfiguracije baze je:
 
 ```text
-ConnectionStrings__Default=Server=localhost;Database=rbbh_collateral_appraisal;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=True
+Database__ServerName=SQL-SERVER-ILI-SERVER,1433
+Database__Name=PropertyValuation
+Database__IntegratedSecurity=false
+Database__User=<OCP Secret>
+Database__Password=<OCP Secret>
 ```
 
-Alternativno postavi `COLLATERAL_APPRAISAL_SERVER_NAME`, `COLLATERAL_APPRAISAL_DATABASE`, `COLLATERAL_APPRAISAL_TRUSTED_CONNECTION=true` i `COLLATERAL_APPRAISAL_TRUST_SERVER_CERTIFICATE=true`. Za SQL Authentication dodaj `COLLATERAL_APPRAISAL_DB_USER` i `COLLATERAL_APPRAISAL_DB_PASSWORD`.
+Za lokalni SSMS/Windows identitet koristite `localhost\SQLEXPRESS`, naziv
+`PropertyValuation_Local` i `Database__IntegratedSecurity=true`. Prazni
+ServerName i Name u Developmentu biraju seedovanu InMemory bazu. Djelimična
+konfiguracija je greška, a Production bez SQL konfiguracije ne starta.
 
-U SSMS-u koristi isti server i Windows Authentication. Na novoj praznoj bazi aplikacija kreira trenutnu šemu i idempotentno dodaje referentne podatke. Produkcijske tajne se isporučuju kroz OCP Secret/environment varijable.
+Nakon izmjene EF modela generišite i commitujte migraciju:
+
+```powershell
+$env:Database__ServerName='localhost\SQLEXPRESS'
+$env:Database__Name='PropertyValuation_Local'
+$env:Database__IntegratedSecurity='true'
+dotnet ef migrations add NazivPromjene `
+  --project PropertyValuation/Infrastructure/RBBH.CollateralAppraisal.Infrastructure.csproj `
+  --startup-project PropertyValuation/PropertyValuation.csproj `
+  --output-dir Persistence/Migrations `
+  --context ApplicationDbContext
+```
+
+Backend pri startupu primjenjuje sve neprimijenjene migracije. Referentni
+šifrarnici i definicije rola pune se idempotentno; demo vještaci i narudžbe
+samo u Development/Staging okruženju. Produkcija se ne puni demo podacima.
+Enkripcija veze je uvijek uključena, a prije produkcijske migracije obavezni su
+pregled generisanog SQL-a i backup.

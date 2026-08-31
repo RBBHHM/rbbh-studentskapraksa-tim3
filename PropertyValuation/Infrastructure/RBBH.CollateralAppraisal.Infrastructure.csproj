@@ -24,11 +24,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Stare SQL Server migracije su zadržane kao historijski trag, ali se ne kompajliraju. -->
-    <Compile Remove="Migrations\**\*.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
     <!-- Seed podaci za šifarnike — ugrađeni u assembly da budu dostupni i u Docker image-u. -->
     <EmbeddedResource Include="Seed\codebooks.json" />
     <Content Include="Templates\**\*" CopyToOutputDirectory="PreserveNewest" />

@@ -52,6 +52,7 @@ docker/.env.app
 
 # Lokalno skladište fajlova (IFileStorageProvider / LocalFileStorageProvider)
 /storage/
+/PropertyValuation/storage/
 src/Api/storage/
 
 # Others

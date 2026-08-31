@@ -45,10 +45,23 @@ stvarnu autentifikaciju.
 ## SQL Server
 
 ```powershell
-$env:ConnectionStrings__Default='Server=(localdb)\MSSQLLocalDB;Database=rbbh_collateral_appraisal;Trusted_Connection=True;Encrypt=True;TrustServerCertificate=True;MultipleActiveResultSets=True'
+$env:Database__ServerName='localhost\SQLEXPRESS'
+$env:Database__Name='PropertyValuation_Local'
+$env:Database__IntegratedSecurity='true'
 ```
 
-Alternativno se koriste `COLLATERAL_APPRAISAL_SERVER_NAME`, `COLLATERAL_APPRAISAL_DATABASE`, `COLLATERAL_APPRAISAL_TRUSTED_CONNECTION`, `COLLATERAL_APPRAISAL_DB_USER` i `COLLATERAL_APPRAISAL_DB_PASSWORD`.
+Ovo je jedini konfiguracijski oblik. Za OCP/SQL korisnika postavite
+`Database__IntegratedSecurity=false`, a User/Password držite u OCP Secretu.
+Backend automatski primjenjuje commitovane EF migracije pri startupu.
+
+## Keycloak
+
+API validira bearer token kroz `Keycloak__Enabled`, `Keycloak__Authority` i
+`Keycloak__Audience`. React koristi javne runtime vrijednosti
+`KEYCLOAK_ENABLED`, `KEYCLOAK_URL`, `KEYCLOAK_REALM` i `KEYCLOAK_CLIENT_ID` uz
+PKCE. Secret se ne smije staviti u frontend. Admin base URL i realm izvode se
+iz `Keycloak__Authority`; samo opcioni service-account ClientId/ClientSecret
+ostaju dodatne backend tajne za upravljanje rolama.
 
 ## Provjera i isporuka
 
@@ -60,6 +73,6 @@ pnpm lint
 pnpm build
 ```
 
-Backend ide na OCP, frontend kao statički IIS paket. Više: [arhitektura](docs/architecture/README.md), [lokalni razvoj](docs/development/LOCAL-DEVELOPMENT.md), [konvencije](docs/CONVENTIONS.md) i [deployment](docs/deployment/OCP-IIS.md).
+Backend ide na OCP, frontend kao statički IIS paket. Više: [arhitektura](docs/architecture/README.md), [lokalni razvoj](docs/development/LOCAL-DEVELOPMENT.md), [SQL Server i migracije](docs/database/SQL-SERVER.md), [varijable](docs/configuration/ENVIRONMENT-VARIABLES.md), [konvencije](docs/CONVENTIONS.md) i [deployment](docs/deployment/OCP-IIS.md).
 
 GitHub Environment koristi `PROJECT_PATH=PropertyValuation`, `SOLUTION_PATH=PropertyValuation.csproj` i `NUGET_CONFIG_PATH=nuget.config`.

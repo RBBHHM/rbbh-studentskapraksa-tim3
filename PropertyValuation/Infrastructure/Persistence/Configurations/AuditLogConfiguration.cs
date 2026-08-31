@@ -16,7 +16,7 @@ public class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
         // ── Timestamp ────────────────────────────────────────────────────────
         builder.Property(x => x.TimestampUtc)
                .IsRequired()
-               .HasColumnType("datetimeoffset");
+               .HasColumnType("datetime2");
 
         // ── Akter ────────────────────────────────────────────────────────────
         builder.Property(x => x.ActorUserId)   .IsRequired().HasMaxLength(128);

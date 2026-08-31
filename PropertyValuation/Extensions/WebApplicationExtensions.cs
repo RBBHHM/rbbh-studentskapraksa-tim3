@@ -31,13 +31,6 @@ public static class WebApplicationExtensions
         else
             await db.Database.EnsureCreatedAsync();
 
-        // Idempotentna korekcija formata broja narudžbe: ORD- → PN-
-        // Potrebno samo jedanput — ažurira zapise nastale prije promjene formata.
-        if (isRelational)
-            await db.Database.ExecuteSqlRawAsync(
-                "UPDATE appraisal_orders SET order_number = REPLACE(order_number, 'ORD-', 'PN-') " +
-                "WHERE order_number LIKE 'ORD-%'");
-
         var loggerFactory = scope.ServiceProvider.GetService<ILoggerFactory>();
 
         // Idempotentno popunjavanje poslovnica i gradova.
@@ -46,17 +39,6 @@ public static class WebApplicationExtensions
         // Idempotentno popunjavanje šifarnika referentnim vrijednostima.
         var codebookLogger = loggerFactory?.CreateLogger("CodebookSeeder");
         await CodebookSeeder.SeedAsync(db, codebookLogger);
-
-        // Idempotentno punjenje vještaka (demo podaci).
-        var appraiserLogger = loggerFactory?.CreateLogger("AppraiserSeeder");
-        try
-        {
-            await AppraiserSeeder.SeedAsync(db, appraiserLogger);
-        }
-        catch (Exception ex)
-        {
-            appraiserLogger?.LogError(ex, "AppraiserSeeder nije uspio.");
-        }
 
         // Idempotentno punjenje rola, permissiona i role-permission veza.
         // Greška seedera NE smije srušiti API — loguje se i nastavlja.
@@ -78,6 +60,16 @@ public static class WebApplicationExtensions
         // U produkciji bi insertovale lažne narudžbe u pravo bankarsko okruženje.
         if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Staging"))
         {
+            var appraiserLogger = loggerFactory?.CreateLogger("AppraiserSeeder");
+            try
+            {
+                await AppraiserSeeder.SeedAsync(db, appraiserLogger);
+            }
+            catch (Exception ex)
+            {
+                appraiserLogger?.LogError(ex, "AppraiserSeeder nije uspio.");
+            }
+
             var orderLogger = loggerFactory?.CreateLogger("AppraisalOrderSeeder");
             try
             {

@@ -12,4 +12,20 @@ Tri fajla u `.github/workflows` ostaju byte-po-byte jednaka DataProducts workflo
 
 Build workflow koristi `PropertyValuation/Dockerfile` sa korijenom repozitorija kao Docker contextom. CodeQL izvršava restore i build nad `PropertyValuation/PropertyValuation.csproj`. Connection string, Keycloak, storage, certifikati i ostale tajne dolaze iz OCP Secret/ConfigMap resursa i ne upisuju se u image ili Git.
 
-Frontend paket se pravi komandom `pnpm publish:iis` iz `src/Web`. IIS raspakuje ZIP, nudi HTTPS i SPA fallback te prosljeđuje relativne `/api`, `/authentication`, `/health` i `/openapi` rute prema OCP servisu.
+Frontend paket se pravi komandom `pnpm publish:iis` iz `src/Web`. IIS raspakuje
+ZIP, nudi HTTPS i SPA fallback te prosljeđuje relativne `/api`, `/health` i
+`/openapi` rute prema OCP servisu. Keycloak PKCE redirect obavlja browser.
+
+ZIP nema `.dll` jer je React statički frontend. IIS vraća HTML/CSS/JavaScript,
+fontove, slike, lokalizacije i javni `app-config.js`; Node, pnpm i .NET runtime
+nisu potrebni na IIS serveru. Backend `.dll` postoji samo u OCP imageu.
+
+```text
+Browser → IIS statički frontend / SPA fallback
+        → /api kroz IIS ARR → OCP PropertyValuation → SQL Server
+        → Keycloak kroz Authorization Code + PKCE
+```
+
+OCP database ConfigMap/Secret koristi `Database__ServerName`,
+`Database__Name`, `Database__IntegratedSecurity`, `Database__User` i
+`Database__Password`.

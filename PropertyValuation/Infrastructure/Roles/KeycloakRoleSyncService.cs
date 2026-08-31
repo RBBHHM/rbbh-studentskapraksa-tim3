@@ -202,33 +202,13 @@ public sealed class KeycloakRoleSyncService : IKeycloakRoleSyncService
     {
         var client = _factory.CreateClient("KeycloakAdmin");
 
-        FormUrlEncodedContent form;
-        string tokenPath;
-
-        if (_options.UseAdminCredentials)
+        var form = new FormUrlEncodedContent(new Dictionary<string, string>
         {
-            // Password grant na master realmu — za lokalni razvoj kad service account
-            // još nema manage-realm rolu na Keycloak instancei.
-            form = new FormUrlEncodedContent(new Dictionary<string, string>
-            {
-                ["grant_type"] = "password",
-                ["client_id"]  = "admin-cli",
-                ["username"]   = _options.AdminUsername,
-                ["password"]   = _options.AdminPassword
-            });
-            tokenPath = "/realms/master/protocol/openid-connect/token";
-        }
-        else
-        {
-            // Client credentials — service account mora imati manage-realm rolu.
-            form = new FormUrlEncodedContent(new Dictionary<string, string>
-            {
-                ["grant_type"]    = "client_credentials",
-                ["client_id"]     = _options.ClientId,
-                ["client_secret"] = _options.ClientSecret
-            });
-            tokenPath = $"/realms/{_options.Realm}/protocol/openid-connect/token";
-        }
+            ["grant_type"]    = "client_credentials",
+            ["client_id"]     = _options.ClientId,
+            ["client_secret"] = _options.ClientSecret
+        });
+        var tokenPath = $"/realms/{_options.Realm}/protocol/openid-connect/token";
 
         var resp = await client.PostAsync(tokenPath, form, ct);
         resp.EnsureSuccessStatusCode();

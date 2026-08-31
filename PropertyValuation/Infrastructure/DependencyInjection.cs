@@ -61,7 +61,13 @@ public static class DependencyInjection
 
         if (env?.IsEnvironment("Testing") != true)
         {
-            var connectionString = SqlServerConnectionFactory.Resolve(configuration);
+            var connectionString = ConnectionHelper.IsConfigured(configuration)
+                ? ConnectionHelper.BuildConnection(configuration)
+                : null;
+            if (env?.IsDevelopment() != true && string.IsNullOrWhiteSpace(connectionString))
+                throw new InvalidOperationException(
+                    "SQL Server nije konfigurisan. Postavite Database__ServerName i Database__Name.");
+
             services.AddDbContext<ApplicationDbContext>(options =>
             {
                 if (env?.IsDevelopment() == true && string.IsNullOrWhiteSpace(connectionString))
@@ -75,9 +81,7 @@ public static class DependencyInjection
                         sqlOptions => sqlOptions
                             .EnableRetryOnFailure(3, TimeSpan.FromSeconds(5), null)
                             .MigrationsAssembly(
-                            typeof(ApplicationDbContext).Assembly.FullName))
-                    .ConfigureWarnings(w => w.Ignore(
-                        Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
+                            typeof(ApplicationDbContext).Assembly.FullName));
             });
         }
 
@@ -136,7 +140,7 @@ public static class DependencyInjection
         services.AddScoped<IQuoteRequestService, QuoteRequestService>();
         services.AddScoped<IInvoiceWorkflowService, InvoiceWorkflowService>();
         services.AddScoped<IReportService, Reports.ReportService>();
-        if (env?.IsDevelopment() == true && string.IsNullOrWhiteSpace(SqlServerConnectionFactory.Resolve(configuration)))
+        if (env?.IsDevelopment() == true && !ConnectionHelper.IsConfigured(configuration))
             services.AddSingleton<IDistributedJobLock, InMemoryJobLock>();
         else
             services.AddScoped<IDistributedJobLock, SqlServerJobLock>();
@@ -190,9 +194,19 @@ public static class DependencyInjection
         // ── Keycloak Admin HTTP client ────────────────────────────────────────
         services.Configure<KeycloakOptions>(configuration.GetSection(KeycloakOptions.SectionName));
         services.Configure<KeycloakAdminOptions>(configuration.GetSection(KeycloakAdminOptions.SectionName));
+        var authority = configuration[$"{KeycloakOptions.SectionName}:Authority"] ?? string.Empty;
+        var realmMarker = authority.LastIndexOf("/realms/", StringComparison.OrdinalIgnoreCase);
+        var derivedBaseUrl = realmMarker > 0 ? authority[..realmMarker] : string.Empty;
+        var derivedRealm = realmMarker > 0 ? authority[(realmMarker + 8)..].TrimEnd('/') : string.Empty;
+        services.PostConfigure<KeycloakAdminOptions>(options =>
+        {
+            if (string.IsNullOrWhiteSpace(options.BaseUrl)) options.BaseUrl = derivedBaseUrl;
+            if (string.IsNullOrWhiteSpace(options.Realm)) options.Realm = derivedRealm;
+        });
         services.AddHttpClient("KeycloakAdmin", client =>
         {
             var baseUrl = configuration[$"{KeycloakAdminOptions.SectionName}:BaseUrl"];
+            if (string.IsNullOrWhiteSpace(baseUrl)) baseUrl = derivedBaseUrl;
             if (!string.IsNullOrEmpty(baseUrl))
                 client.BaseAddress = new Uri(baseUrl);
             client.DefaultRequestHeaders.Add("Accept", "application/json");
