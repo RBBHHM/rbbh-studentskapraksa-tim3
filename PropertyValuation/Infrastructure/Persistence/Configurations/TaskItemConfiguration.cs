@@ -11,7 +11,6 @@ public sealed class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
         builder.ToTable("task_items");
         builder.HasKey(x => x.Id);
 
-        builder.Ignore(x => x.RowVersion);
         builder.Property(x => x.Id).HasColumnName("id");
         builder.Property(x => x.AppraisalOrderId).HasColumnName("appraisal_order_id").IsRequired();
         builder.Property(x => x.TaskType).HasColumnName("task_type").HasConversion<int>().IsRequired();
@@ -30,9 +29,9 @@ public sealed class TaskItemConfiguration : IEntityTypeConfiguration<TaskItem>
         builder.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
         builder.Property(x => x.UpdatedAt).HasColumnName("updated_at");
 
+        // row_version is a plain bigint (no DB auto-generation) — persist the CLR value, don't rely on IsRowVersion().
         builder.Property(x => x.RowVersion)
-            .HasColumnName("row_version")
-            .IsRowVersion();
+            .HasColumnName("row_version");
 
         builder.HasQueryFilter(x => x.AppraisalOrder == null || !x.AppraisalOrder.IsDeleted);
 

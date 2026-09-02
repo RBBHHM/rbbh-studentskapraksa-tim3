@@ -19,5 +19,5 @@ public abstract class BaseEntity
 /// </summary>
 public interface IConcurrencyAware
 {
-    uint RowVersion { get; }
+    long RowVersion { get; }
 }

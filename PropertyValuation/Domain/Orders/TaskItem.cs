@@ -10,7 +10,7 @@ namespace RBBH.CollateralAppraisal.Domain.Orders;
 /// </summary>
 public sealed class TaskItem : BaseEntity, IConcurrencyAware
 {
-    public uint RowVersion { get; private set; }
+    public long RowVersion { get; private set; }
     public int AppraisalOrderId { get; private set; }
     public AppraisalOrder? AppraisalOrder { get; private set; }  // Navigation property
     public TaskItemType TaskType { get; private set; }
