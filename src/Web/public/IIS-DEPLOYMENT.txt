@@ -1,0 +1,54 @@
+IIS DEPLOYMENT REQUIREMENTS
+===========================
+
+Package root
+------------
+Extract the ZIP into the HTTPS site's root. The frontend route /app is not an
+IIS virtual directory. Keep app-config.js at /app-config.js and localization at
+/localization. Replace all files together so index.html and hashed assets match.
+
+Required IIS modules and server configuration
+---------------------------------------------
+1. Install IIS URL Rewrite and Application Request Routing (ARR).
+2. Enable ARR proxy at server level.
+3. In ARR Server Proxy Settings, clear "Reverse rewrite host in response headers".
+  Otherwise IIS rewrites the Keycloak Location host to the frontend host.
+4. Allow these URL Rewrite server variables at server/site level:
+   HTTP_X_FORWARDED_HOST
+   HTTP_X_FORWARDED_PROTO
+5. Permit outbound HTTP from IIS to:
+   property-valuation-rbbh-uat-t24.apps.ocp4test2.mbdom.rbbh:80
+
+The packaged web.config proxies /api, /authentication, /health, /openapi,
+/signin-oidc and /signout-callback-oidc to that OCP route. It also sends the
+original public host and HTTPS scheme so Keycloak callback URLs use the IIS URL.
+The backend processes two proxy hops: IIS and the OCP router.
+
+OCP and Keycloak requirements
+-----------------------------
+Set these in the OCP ConfigMap/Secret, never in this frontend package:
+  ASPNETCORE_ENVIRONMENT=Production
+  Keycloak__Enabled=true
+  Keycloak__Authority=<realm URL>
+  Keycloak__Audience=<API audience>
+  Keycloak__ClientId=<OIDC client ID>
+  Keycloak__ClientSecret=<OIDC client secret>
+
+The Keycloak client must allow:
+  https://collateralappraisal.cbswebuat.mbdom.rbbh/signin-oidc
+  https://collateralappraisal.cbswebuat.mbdom.rbbh/signout-callback-oidc
+
+3scale
+------
+The documented 3scale URL currently returns "Authentication parameters
+missing". Do not put a user_key, app_key or client secret in app-config.js.
+If policy requires IIS to call 3scale instead of the internal OCP route, the
+IIS administrator must replace the rewrite target and inject the approved
+3scale credential server-side.
+
+Post-deployment checks
+----------------------
+  /localization/manifests/production.json -> 200 application/json
+  /health/live                             -> backend response, not IIS 404
+  /api/me                                  -> 401 or authenticated user, not IIS 404
+  /authentication/login                    -> Keycloak redirect
