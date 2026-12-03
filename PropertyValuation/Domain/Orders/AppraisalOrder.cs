@@ -11,7 +11,7 @@ namespace RBBH.CollateralAppraisal.Domain.Orders;
 /// </summary>
 public sealed class AppraisalOrder : BaseEntity, IConcurrencyAware
 {
-    public uint RowVersion { get; private set; }
+    public long RowVersion { get; private set; }
 
     // ── Identifikacija ─────────────────────────────────────────────────────
     public string OrderNumber { get; private set; } = null!;
