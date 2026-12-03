@@ -1,6 +1,6 @@
 # Procjena kolaterala
 
-Blazor Interactive Server koristi zajedničke RBI biblioteke iz Tim 1 repoa (revizija `6d0a976`). Frontend i ASP.NET Core API su odvojeni projekti u rješenju `PropertyValuation/PropertyValuation.slnx`. Blazor je frontend koji koriste Makefile i IIS skripta za pakiranje. Prethodni React kod u `src/Web` služi kao referenca za poređenje funkcionalnosti tokom UAT-a.
+Blazor Interactive Server koristi zajedničke RBI biblioteke iz Tim 1 repoa (revizija `6d0a976`). Frontend i ASP.NET Core API su odvojeni projekti u rješenju `CollateralAppraisal.slnx`. Blazor je frontend koji koriste Makefile i IIS skripta za pakiranje. Prethodni React kod u `src/Web` služi kao referenca za poređenje funkcionalnosti tokom UAT-a.
 
 ## Pokretanje
 

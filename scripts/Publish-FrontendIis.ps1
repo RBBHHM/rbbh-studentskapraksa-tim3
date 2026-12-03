@@ -6,7 +6,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $project = Join-Path $repo 'Frontend\RBBH.CollateralAppraisal.Web.csproj'
-$nugetConfig = Join-Path $repo 'PropertyValuation\nuget.config'
+$nugetConfig = Join-Path $repo 'NuGet.config'
 $output = [System.IO.Path]::GetFullPath($OutputDirectory)
 $stage = Join-Path $output "publish-$([Guid]::NewGuid().ToString('N'))"
 $zip = Join-Path $output 'rbbh-collateral-appraisal-front.zip'

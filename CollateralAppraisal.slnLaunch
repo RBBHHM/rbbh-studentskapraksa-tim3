@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "Collateral Appraisal",
+    "Projects": [
+      {
+        "Path": "Backend\\CollateralAppraisal.csproj",
+        "Action": "Start",
+        "DebugTarget": "http"
+      },
+      {
+        "Path": "Frontend\\RBBH.CollateralAppraisal.Web.csproj",
+        "Action": "Start",
+        "DebugTarget": "Collateral Appraisal Blazor"
+      }
+    ]
+  }
+]

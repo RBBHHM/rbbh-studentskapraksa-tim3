@@ -1,31 +1,7 @@
 # OCP backend i IIS frontend
 
-Backend i frontend su dva nezavisna deployment artefakta. OCP image sadrži samo backend iz `PropertyValuation/`, dok se statički React paket gradi iz `src/Web` i predaje IIS administratoru kao ZIP.
+Backend i frontend objavljuju se zasebno. OCP image gradi se iz `Backend/Dockerfile`, s korijenom repozitorija kao Docker kontekstom. CodeQL koristi `CollateralAppraisal.slnx` i `NuGet.config` iz korijena. Konfiguraciju SQL Servera, Keycloaka i spremišta dokumenata osiguravaju OCP ConfigMap i Secret resursi.
 
-Tri fajla u `.github/workflows` ostaju byte-po-byte jednaka DataProducts workflowima. U svakom GitHub Environmentu postavite:
+Na Windowsu pokrenite `scripts/Publish-FrontendIis.ps1` za IIS paket. Paket sadrži Blazor Interactive Server aplikaciju i `web.config`. IIS host zahtijeva .NET 10 Hosting Bundle i Blazor SignalR. Frontend obavlja serversku Keycloak prijavu i poziva backend kroz konfigurirani 3scale URL.
 
-| Varijabla | Vrijednost |
-|---|---|
-| `PROJECT_PATH` | `PropertyValuation` |
-| `SOLUTION_PATH` | `PropertyValuation.csproj` |
-| `NUGET_CONFIG_PATH` | `nuget.config` |
-
-Build workflow koristi `PropertyValuation/Dockerfile` sa korijenom repozitorija kao Docker contextom. CodeQL izvršava restore i build nad `PropertyValuation/PropertyValuation.csproj`. Connection string, Keycloak, storage, certifikati i ostale tajne dolaze iz OCP Secret/ConfigMap resursa i ne upisuju se u image ili Git.
-
-Frontend paket se pravi komandom `pnpm publish:iis` iz `src/Web`. IIS raspakuje
-ZIP, nudi HTTPS i SPA fallback te prosljeđuje relativne `/api`, `/health` i
-`/openapi` rute prema OCP servisu. Keycloak PKCE redirect obavlja browser.
-
-ZIP nema `.dll` jer je React statički frontend. IIS vraća HTML/CSS/JavaScript,
-fontove, slike, lokalizacije i javni `app-config.js`; Node, pnpm i .NET runtime
-nisu potrebni na IIS serveru. Backend `.dll` postoji samo u OCP imageu.
-
-```text
-Browser → IIS statički frontend / SPA fallback
-        → /api kroz IIS ARR → OCP PropertyValuation → SQL Server
-        → Keycloak kroz Authorization Code + PKCE
-```
-
-OCP database ConfigMap/Secret koristi `Database__ServerName`,
-`Database__Name`, `Database__IntegratedSecurity`, `Database__User` i
-`Database__Password`.
+Postavke i UAT provjera opisane su u [uputama za frontend](../../Frontend/README.md).

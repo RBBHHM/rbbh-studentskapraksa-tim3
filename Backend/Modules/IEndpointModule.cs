@@ -4,7 +4,7 @@ namespace RBBH.CollateralAppraisal.Api.Modules;
 /// Endpoint modul koji mapira vlastite minimal API rute.
 ///
 /// Svaki feature (T2-T8) implementira ovaj interfejs uz svoje endpointe
-/// (npr. <c>PropertyValuation/Endpoints/DocumentsEndpointModule.cs</c>).
+/// (npr. <c>Backend/Endpoints/DocumentsEndpointModule.cs</c>).
 /// <see cref="EndpointModuleExtensions.MapFeatureEndpoints"/> pronalazi sve
 /// implementacije reflection-om i poziva <see cref="MapEndpoints"/> —
 /// nije potrebno mijenjati centralni <c>WebApplicationExtensions.MapAllEndpoints</c>.

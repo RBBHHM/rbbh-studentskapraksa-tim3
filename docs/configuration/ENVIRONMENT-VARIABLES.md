@@ -22,18 +22,4 @@ ni primjer konfiguracije.
 
 ## Frontend/IIS
 
-`KEYCLOAK_ENABLED`, `KEYCLOAK_URL`, `KEYCLOAK_REALM` i
-`KEYCLOAK_CLIENT_ID` su javne PKCE postavke. Browser ih mora znati, ali među
-njima nema secreta. Backend ima Authority/Audience jer validira token; to je
-druga odgovornost, ne kopija client secreta. `API_BASE_URL` ostavite prazan uz
-IIS ARR same-origin proxy. Frontend koristi Webpack runtime `app-config.js` i
-nema `VITE_*` varijabli.
-
-```text
-Browser → IIS statički frontend → Keycloak PKCE (public client)
-Browser → /api preko IIS ARR → OCP backend → validacija tokena → SQL Server
-```
-
-GitHub koristi `PROJECT_PATH=PropertyValuation` i
-`SOLUTION_PATH=PropertyValuation.csproj` samo za build putanju. Baza i Keycloak
-vrijednosti postavljaju se na OCP kroz ConfigMap/Secret.
+Blazor host koristi serverske postavke `Authentication:Authority`, `Authentication:ClientId`, `Authentication:ClientSecret` i `Apis:BaseUrl`. Lokalno ih postavite kroz **Manage User Secrets** na frontend projektu. Za IIS i UAT pogledajte [upute za frontend](../../Frontend/README.md).

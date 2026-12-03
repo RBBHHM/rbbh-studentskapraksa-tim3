@@ -158,7 +158,7 @@ public static class WebApplicationExtensions
 
         // ── Endpoint modul auto-discovery (IEndpointModule) ─────────────────────
         // Svaki feature (T2-T8) mapira vlastite rute kroz IEndpointModule
-        // implementaciju u PropertyValuation/Endpoints — bez izmjene ovog fajla.
+        // implementaciju u Backend/Endpoints — bez izmjene ovog fajla.
         // Vidi docs/backend/feature-module-pattern.md.
         app.MapFeatureEndpoints(typeof(Program).Assembly);
         return app;

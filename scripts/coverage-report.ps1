@@ -11,7 +11,7 @@ if (Test-Path $resultsDir) {
     Remove-Item -Recurse -Force $resultsDir
 }
 
-dotnet test (Join-Path $root "PropertyValuation\Tests\Application.Tests\Application.Tests.csproj") `
+dotnet test (Join-Path $root "tests\Backend.UnitTests\UnitTests.csproj") `
     --collect:"XPlat Code Coverage" `
     --settings (Join-Path $root "coverlet.runsettings") `
     --results-directory $resultsDir
