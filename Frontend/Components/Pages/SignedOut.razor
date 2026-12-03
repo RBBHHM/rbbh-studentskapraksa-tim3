@@ -1,0 +1,6 @@
+@page "/signed-out"
+@attribute [Microsoft.AspNetCore.Authorization.AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+
+<h1>@T["profile.signedout"]</h1>
+<a href="/authentication/login?returnUrl=/app">@T["profile.sign-in"]</a>

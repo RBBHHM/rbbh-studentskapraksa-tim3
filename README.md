@@ -1,4 +1,11 @@
-# RBBH Collateral Appraisal
+# Procjena kolaterala
+
+## Pokretanje u Visual Studiju
+
+Otvoriti [PropertyValuation.slnx](PropertyValuation/PropertyValuation.slnx) i pokrenuti `RBBH.CollateralAppraisal.Web` s profilom **Collateral Appraisal Blazor**. Postavke prijave i API-ja opisane su u [Frontend/README.md](Frontend/README.md).
+
+Blazor Interactive Server je frontend za IIS. ASP.NET Core API ostaje zaseban projekt na OCP-u, s pristupom kroz 3scale.
+
 
 Poslovna aplikacija za kompletan tok procjene kolaterala: kreiranje naloga, dodjelu procjenitelja, dokumentaciju, mišljenja, odobravanje, fakture, protokol, izvještaje, šifarnike i audit.
 
@@ -12,7 +19,7 @@ Poslovna aplikacija za kompletan tok procjene kolaterala: kreiranje naloga, dodj
 - `src/Web` — React frontend, dizajn sistem, lokalizacija i jedinstveni HTTP klijent.
 - `PropertyValuation/Tests` — domenske, aplikacijske, infrastrukturne, API i E2E provjere.
 
-## Lokalno pokretanje
+## Referenca za prethodni React frontend
 
 Preduvjeti su .NET SDK 10, Node.js i pnpm 9. Docker nije potreban.
 
@@ -81,6 +88,6 @@ pnpm lint
 pnpm build
 ```
 
-Backend ide na OCP, frontend kao statički IIS paket. Više: [arhitektura](docs/architecture/README.md), [lokalni razvoj](docs/development/LOCAL-DEVELOPMENT.md), [SQL Server i migracije](docs/database/SQL-SERVER.md), [varijable](docs/configuration/ENVIRONMENT-VARIABLES.md), [konvencije](docs/CONVENTIONS.md) i [deployment](docs/deployment/OCP-IIS.md).
+Backend ide na OCP. Za Blazor IIS paket koristiti [upute za frontend](Frontend/README.md). Više: [arhitektura](docs/architecture/README.md), [lokalni razvoj](docs/development/LOCAL-DEVELOPMENT.md), [SQL Server i migracije](docs/database/SQL-SERVER.md), [varijable](docs/configuration/ENVIRONMENT-VARIABLES.md), [konvencije](docs/CONVENTIONS.md) i [deployment](docs/deployment/OCP-IIS.md).
 
 GitHub Environment koristi `PROJECT_PATH=PropertyValuation`, `SOLUTION_PATH=PropertyValuation.csproj` i `NUGET_CONFIG_PATH=nuget.config`.

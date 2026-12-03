@@ -1,0 +1,153 @@
+@using System.Text.Json
+@using Microsoft.JSInterop
+@inject IJSRuntime Js
+@inject IServiceProvider Services
+
+<form class="action-form" @onsubmit="ExecuteAsync" @onsubmit:preventDefault>
+    <h2>@Action.Name</h2>
+    <fieldset disabled="@_busy">
+        @foreach (var field in Action.Fields)
+        {
+            <label @key="field.Name">
+                @field.Label
+                @if (field.Type == "boolean")
+                {
+                    <select @bind="_values[field.Name]"><option value="false">Ne</option><option value="true">Da</option></select>
+                }
+                else
+                {
+                    <input type="@InputType(field.Type)" step="@(field.Type == "decimal" ? "any" : null)"
+                           required="@field.Required" @bind="_values[field.Name]" />
+                }
+            </label>
+        }
+        @if (Action.FileField is not null)
+        {
+            <label>Datoteka <InputFile OnChange="SelectFile" /></label>
+        }
+        <button type="submit">@T["common.confirm"]</button>
+        <button type="button" @onclick="Close">@T["common.back"]</button>
+    </fieldset>
+</form>
+<ApiError Error="_error" />
+@if (_invalid) { <p role="alert">Provjerite vrijednosti i veličinu datoteke (do 25 MB).</p> }
+@if (_response is { } response)
+{
+    <details open><summary>Rezultat</summary><pre>@JsonSerializer.Serialize(response, DisplayOptions)</pre></details>
+}
+
+@code {
+    [Parameter, EditorRequired] public ModuleAction Action { get; set; } = default!;
+    [Parameter] public JsonElement Row { get; set; }
+    [Parameter] public EventCallback Close { get; set; }
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private static readonly JsonSerializerOptions DisplayOptions = new() { WriteIndented = true };
+    private Dictionary<string, string> _values = [];
+    private RBI.ApiCore.RbiApiError? _error;
+    private JsonElement? _response;
+    private IBrowserFile? _file;
+    private bool _busy;
+    private bool _invalid;
+
+    protected override void OnInitialized()
+    {
+        foreach (var field in Action.Fields)
+        {
+            var value = Action.Prefill ? ModuleData.Text(Row, field.Name) : "";
+            if (field.Name == "userId" && value.Length == 0 && Action.Prefill)
+                value = ModuleData.Text(Row, "id");
+            if (field.Type == "datetime-local" && value.Length >= 16)
+                value = value[..16];
+            _values[field.Name] = field.Type == "boolean" ? value.ToLowerInvariant() == "true" ? "true" : "false" : value;
+        }
+    }
+
+    private void SelectFile(InputFileChangeEventArgs args) => _file = args.File;
+
+    private static string InputType(string type) => type switch
+    {
+        "decimal" => "number",
+        "number-list" => "text",
+        _ => type
+    };
+
+    private async Task ExecuteAsync()
+    {
+        if (_busy || Services.GetService<ICollateralApi>() is not { } api) return;
+        _busy = true;
+        _error = null;
+        _invalid = false;
+        _response = null;
+        var path = Action.Resolve(Row);
+        if (path.Contains("{permissionId}", StringComparison.Ordinal))
+            path = path.Replace("{permissionId}", Uri.EscapeDataString(_values["permissionId"]), StringComparison.Ordinal);
+        var ct = CancellationToken.None;
+        try
+        {
+            if (Action.Download || Action.DownloadDocument)
+            {
+                if (Action.DownloadDocument)
+                {
+                    var metadata = await api.ReadAsync(path, ct);
+                    if (!metadata.IsSuccess) { _error = metadata.Error; return; }
+                    var documentId = ModuleData.Get(ModuleData.Payload(metadata.Value), "documentId");
+                    if (!documentId.TryGetInt32(out var id) || id <= 0) { _invalid = true; return; }
+                    path = $"api/documents/{id}/download";
+                }
+                else
+                {
+                    var query = Action.Fields.Where(field => !string.IsNullOrWhiteSpace(_values[field.Name]))
+                        .Select(field => $"{field.Name}={Uri.EscapeDataString(_values[field.Name])}");
+                    var joined = string.Join("&", query);
+                    if (joined.Length > 0) path += (path.Contains('?') ? "&" : "?") + joined;
+                }
+                var result = await api.DownloadAsync(path, ct);
+                if (!result.IsSuccess) { _error = result.Error; return; }
+                using var stream = new DotNetStreamReference(new MemoryStream(result.Value.Content));
+                await Js.InvokeVoidAsync("collateralFiles.save", result.Value.FileName, stream);
+                await Close.InvokeAsync();
+                return;
+            }
+
+            if (Action.Method == HttpMethod.Get)
+            {
+                var result = await api.ReadAsync(path, ct);
+                if (result.IsSuccess) _response = result.Value;
+                else _error = result.Error;
+                return;
+            }
+
+            if (Action.FileField is { } fileField)
+            {
+                if (_file is null || _file.Size > 25 * 1024 * 1024) { _invalid = true; return; }
+                using var form = new MultipartFormDataContent();
+                form.Add(new StreamContent(_file.OpenReadStream(25 * 1024 * 1024)), fileField, _file.Name);
+                foreach (var field in Action.Fields)
+                {
+                    if (field.Name == Action.QueryField)
+                        path += $"?{field.Name}={Uri.EscapeDataString(_values[field.Name])}";
+                    else
+                        form.Add(new StringContent(_values[field.Name]), field.Name);
+                }
+                var result = await api.UploadAsync(path, form, ct);
+                if (!result.IsSuccess) { _error = result.Error; return; }
+                _response = result.Value;
+                await Changed.InvokeAsync();
+                return;
+            }
+
+            var body = Action.Fields.Length == 0 ? null :
+                Action.Fields.ToDictionary(field => field.Name, field => field.Convert(_values[field.Name]));
+            var write = await api.WriteAsync(Action.Method, path, body, ct);
+            if (!write.IsSuccess) { _error = write.Error; return; }
+            await Changed.InvokeAsync();
+            await Close.InvokeAsync();
+        }
+        catch (Exception exception) when (exception is FormatException or OverflowException)
+        {
+            _invalid = true;
+        }
+        finally { _busy = false; }
+    }
+}

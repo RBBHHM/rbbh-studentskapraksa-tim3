@@ -1,0 +1,166 @@
+@page "/app/orders/{Id:int}"
+@inject IServiceProvider Services
+@using System.Text.Json
+
+<PageTitle>@(_detail?.OrderNumber ?? T["navigation.orders"])</PageTitle>
+<a href="/app/orders">@T["navigation.orders"]</a>
+@if (Api is null)
+{
+    <RbiAlert Title="@T["profile.unconfigured"]" />
+}
+<ApiError Error="_error" />
+@if (_busy) { <p role="status">@T["common.loading"]</p> }
+@if (_detail is { } order)
+{
+    <h1>@order.Title</h1>
+    <dl>
+        <dt>@T["orders.number"]</dt><dd>@order.OrderNumber</dd>
+        <dt>@T["orders.client"]</dt><dd>@order.ClientName</dd>
+        <dt>@T["common.status"]</dt><dd>@order.Status</dd>
+        <dt>@T["orders.address"]</dt><dd>@order.PropertyAddress</dd>
+        <dt>@T["orders.appraiser"]</dt><dd>@order.AppraiserName</dd>
+    </dl>
+    @if (order.Capabilities is { CanSubmit: true })
+    {
+        <RbiButton Disabled="_busy" OnClick="SubmitAsync">@T["orders.submit"]</RbiButton>
+    }
+    @if (order.Capabilities is { CanCancel: true })
+    {
+        @if (_confirmCancel)
+        {
+            <p>@T["orders.confirm-cancel"]</p>
+            <RbiButton Disabled="_busy" OnClick="CancelAsync">@T["common.confirm"]</RbiButton>
+            <RbiButton Disabled="_busy" OnClick="() => _confirmCancel = false">@T["common.back"]</RbiButton>
+        }
+        else
+        {
+            <RbiButton Disabled="_busy" OnClick="() => _confirmCancel = true">@T["orders.cancel"]</RbiButton>
+        }
+    }
+    <div class="module-actions">
+        @if (Flag("canEdit"))
+        {
+            <button @onclick="OpenEditAsync">Uredi nacrt</button>
+        }
+        @foreach (var action in Modules.OrderActions(order.Id).Where(Visible))
+        {
+            <button @onclick="() => SelectAction(action)">@action.Name</button>
+        }
+    </div>
+    <ApiError Error="_formError" />
+    @if (_action is not null)
+    {
+        <ModuleActionForm @key="_selection" Action="_action" Row="_editModel" Close="ClearAction" Changed="ReloadAsync" />
+    }
+    @foreach (var table in _tables)
+    {
+        <ModuleTable @key="table" Definition="table" />
+    }
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private ICollateralApi? Api => Services.GetService<ICollateralApi>();
+    private OrderDetail? _detail;
+    private RBI.ApiCore.RbiApiError? _error;
+    private bool _busy;
+    private bool _confirmCancel;
+    private ModuleAction? _action;
+    private ModuleDefinition[] _tables = [];
+    private JsonElement _editModel;
+        private UserProfile? _profile;
+    private int _selection;
+    private RBI.ApiCore.RbiApiError? _formError;
+
+    private bool Flag(string name) => _detail?.Capabilities?.Other.TryGetValue(name, out var value) == true && value.ValueKind == JsonValueKind.True;
+    private bool Visible(ModuleAction action) => action.Condition switch
+    {
+        null => true,
+        "canRejectOrder" => Flag("canRejectOrder") || Flag("canAdminRejectOrder"),
+        "opinions.request" => _profile?.Permissions.Contains("opinions.request") == true,
+        "appraiser-accept" => IsAppraiser && _detail?.Status == "OrderSentToAppraiser",
+        "appraiser-original" => IsAppraiser && _detail?.Status is "ReadyForProcedure" or "COApproved",
+        "appraiser-work" => IsAppraiser && _detail?.Status is "OrderSentToAppraiser" or "AppraisalInProgress" or "AdditionalPaymentCompleted" or "AppraisalReturnedForRework",
+        _ => Flag(action.Condition)
+    };
+    private bool IsAppraiser => _profile?.Roles.Any(role => role.Contains("vjestak", StringComparison.OrdinalIgnoreCase)
+        || role.Contains("vještak", StringComparison.OrdinalIgnoreCase)) == true;
+
+    private void ClearAction() => _action = null;
+    private void SelectAction(ModuleAction action)
+    {
+        _action = action;
+        _selection++;
+    }
+
+    private async Task OpenEditAsync()
+    {
+        if (Api is not { } api || _detail is not { } order || order.Id != Id) return;
+        var result = await api.ReadAsync($"api/orders/{order.Id}", CancellationToken.None);
+        if (order.Id != Id) return;
+        _formError = result.Error;
+        if (!result.IsSuccess) return;
+        _editModel = ModuleData.Payload(result.Value);
+        SelectAction(Modules.EditOrder(order.Id));
+    }
+
+    private Task ReloadAsync() => LoadAsync(Id);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _confirmCancel = false;
+        _action = null;
+        _detail = null;
+        _tables = [];
+        await LoadAsync(Id);
+    }
+
+    private async Task LoadAsync(int id)
+    {
+        if (Api is not { } api) return;
+        _busy = true;
+        try
+        {
+            var result = await api.OrderAsync(id, CancellationToken.None);
+            if (id != Id) return;
+            _detail = result.IsSuccess ? result.Value : null;
+            _error = result.Error;
+            if (!result.IsSuccess) return;
+            var profile = await api.ProfileAsync(CancellationToken.None);
+            if (id != Id) return;
+            _profile = profile.IsSuccess ? profile.Value : null;
+            _tables = Modules.OrderTables(id, Flag("canGenerateDocuments"));
+        }
+        finally
+        {
+            if (id == Id) _busy = false;
+        }
+    }
+
+    private Task SubmitAsync() => ChangeAsync(cancel: false);
+    private Task CancelAsync() => ChangeAsync(cancel: true);
+
+    private async Task ChangeAsync(bool cancel)
+    {
+        if (_busy || Api is not { } api || _detail is not { } detail || detail.Id != Id) return;
+        _busy = true;
+        try
+        {
+            var result = cancel
+                ? await api.CancelOrderAsync(detail.Id, CancellationToken.None)
+                : await api.SubmitOrderAsync(detail.Id, CancellationToken.None);
+
+            if (detail.Id != Id) return;
+            if (!result.IsSuccess) _error = result.Error;
+            else
+            {
+                _confirmCancel = false;
+                await LoadAsync(detail.Id);
+            }
+        }
+        finally
+        {
+            if (detail.Id == Id) _busy = false;
+        }
+    }
+}

@@ -1,0 +1,56 @@
+@page "/app/health"
+@inject IServiceProvider Services
+
+<PageTitle>Zdravlje sistema</PageTitle>
+<h1>Zdravlje sistema</h1>
+@if (Services.GetService<ICollateralApi>() is null)
+{
+    <RbiAlert Title="@T["profile.unconfigured"]" />
+}
+else
+{
+    <RbiButton Disabled="_busy" OnClick="LoadAsync">Provjeri</RbiButton>
+    @foreach (var check in _checks)
+    {
+        <article class="app-card">
+            <h2>@check.Name</h2>
+            @if (check.Result is { } result)
+            {
+                <p>@(result.IsSuccess ? "Dostupno" : "Nedostupno")</p>
+                <ApiError Error="result.Error" />
+            }
+        </article>
+    }
+}
+
+@code {
+    private sealed class Check(string name, string path)
+    {
+        public string Name { get; } = name;
+        public string Path { get; } = path;
+        public RBI.ApiCore.RbiApiResult? Result { get; set; }
+    }
+
+    private readonly Check[] _checks =
+    [
+        new("API", "api/health"),
+        new("SQL Server", "api/health/db"),
+        new("Skladište dokumenata", "api/health/storage"),
+        new("Keycloak", "api/health/auth")
+    ];
+    private bool _busy;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        if (_busy || Services.GetService<ICollateralApi>() is not { } api) return;
+        _busy = true;
+        try
+        {
+            await Task.WhenAll(_checks.Select(async check =>
+                check.Result = await api.WriteAsync(HttpMethod.Get, check.Path, null, CancellationToken.None)));
+        }
+        finally { _busy = false; }
+    }
+}

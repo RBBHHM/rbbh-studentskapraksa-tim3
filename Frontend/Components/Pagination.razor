@@ -1,0 +1,16 @@
+<div class="pagination">
+    <RbiButton Disabled="@(Busy || Page <= 1)" OnClick="() => ChangePage.InvokeAsync(Page - 1)">
+        @T["common.previous"]
+    </RbiButton>
+    <span>@Page / @Math.Max(1, TotalPages)</span>
+    <RbiButton Disabled="@(Busy || Page >= TotalPages)" OnClick="() => ChangePage.InvokeAsync(Page + 1)">
+        @T["common.next"]
+    </RbiButton>
+</div>
+
+@code {
+    [Parameter] public int Page { get; set; }
+    [Parameter] public int TotalPages { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback<int> ChangePage { get; set; }
+}

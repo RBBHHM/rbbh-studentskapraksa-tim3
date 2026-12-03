@@ -5,6 +5,9 @@
     <Project Path="Domain/RBBH.CollateralAppraisal.Domain.csproj" />
     <Project Path="Infrastructure/RBBH.CollateralAppraisal.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/frontend/">
+    <Project Path="../Frontend/RBBH.CollateralAppraisal.Web.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="Tests/Api.Tests/Api.Tests.csproj" />
     <Project Path="Tests/Application.Tests/Application.Tests.csproj" />

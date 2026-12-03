@@ -1,0 +1,74 @@
+@page "/app/notifications"
+@inject IServiceProvider Services
+
+<PageTitle>@T["navigation.notifications"]</PageTitle>
+<h1>@T["navigation.notifications"]</h1>
+@if (Api is null)
+{
+    <RbiAlert Title="@T["profile.unconfigured"]" />
+}
+<ApiError Error="_error" />
+@if (_busy) { <p role="status">@T["common.loading"]</p> }
+@if (_result is { } result)
+{
+    @if (result.Items.Count == 0) { <p>@T["common.empty"]</p> }
+    @foreach (var row in result.Items)
+    {
+        <article class="app-card" @key="row.Id">
+            <h2>@row.Subject</h2>
+            <p>@row.Message</p>
+            <time datetime="@row.CreatedAt.ToString("O")">@row.CreatedAt.ToString("g")</time>
+            @if (!row.IsRead)
+            {
+                <RbiButton Disabled="_busy" OnClick="() => ChangeAsync(row.Id)">@T["notifications.mark-read"]</RbiButton>
+            }
+        </article>
+    }
+    <Pagination Page="result.Page" TotalPages="result.TotalPages" Busy="_busy" ChangePage="LoadAsync" />
+}
+
+@code {
+    private ICollateralApi? Api => Services.GetService<ICollateralApi>();
+    private bool _busy;
+    private PageResult<NotificationRow>? _result;
+    private RBI.ApiCore.RbiApiError? _error;
+
+    protected override Task OnInitializedAsync() => LoadAsync(1);
+
+    private async Task LoadAsync(int page)
+    {
+        if (_busy || Api is not { } api) return;
+        _busy = true;
+        try
+        {
+            await ReadPageAsync(api, page);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task ReadPageAsync(ICollateralApi api, int page)
+    {
+        var result = await api.NotificationsAsync(page, CancellationToken.None);
+        _result = result.IsSuccess ? result.Value : null;
+        _error = result.Error;
+    }
+
+    private async Task ChangeAsync(int id)
+    {
+        if (_busy || Api is not { } api || _result is not { } page) return;
+        _busy = true;
+        try
+        {
+            var result = await api.ReadNotificationAsync(id, CancellationToken.None);
+            if (result.IsSuccess) await ReadPageAsync(api, page.Page);
+            else _error = result.Error;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

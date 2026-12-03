@@ -1,0 +1,71 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+@inject IdentityConfiguration Identity
+@inject IServiceProvider Services
+@inject ActiveRole Role
+
+<header class="app-header">
+    <a href="/app">
+        <img src="_content/RBI.DesignSystem/assets/logos/rbi-bank-squared-col.png" alt="" width="32" height="32" />
+        @T["app.title"]
+    </a>
+    @if (_profile is { Roles.Count: > 1 } profile)
+    {
+        <label>Aktivna uloga
+            <select value="@Role.Value" @onchange="SelectRoleAsync" disabled="@_changing">
+                <option value="">Odaberite ulogu</option>
+                @foreach (var role in profile.Roles) { <option value="@role">@role</option> }
+            </select>
+        </label>
+    }
+    <AuthorizeView>
+        <Authorized>
+            <form method="post" action="/authentication/logout?returnUrl=/signed-out" data-enhance="false">
+                <AntiforgeryToken />
+                <button type="submit">@T["profile.sign-out"]</button>
+            </form>
+        </Authorized>
+    </AuthorizeView>
+</header>
+@if (Identity.Enabled && !Navigation.Uri.EndsWith("/error", StringComparison.Ordinal) &&
+     !Navigation.Uri.EndsWith("/signed-out", StringComparison.Ordinal))
+{
+    <nav aria-label="@T["navigation.label"]">
+        <NavLink href="/app" Match="NavLinkMatch.All">@T["navigation.home"]</NavLink>
+        <NavLink href="/app/orders">@T["navigation.orders"]</NavLink>
+        <NavLink href="/app/tasks">@T["navigation.tasks"]</NavLink>
+        <NavLink href="/app/notifications">@T["navigation.notifications"]</NavLink>
+        @foreach (var module in Modules.Pages)
+        {
+            <NavLink href="@($"/app/{module.Key}")">@module.Value[0].Title</NavLink>
+        }
+    </nav>
+}
+<main class="app-content">
+    @if (_roleError) { <RbiAlert Title="@T["errors.forbidden"]" /> }
+    <div @key="Role.Value">@Body</div>
+</main>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? Authentication { get; set; }
+    private UserProfile? _profile;
+    private bool _changing;
+    private bool _roleError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Authentication is not { } auth || (await auth).User.Identity?.IsAuthenticated != true ||
+            Services.GetService<ICollateralApi>() is not { } api) return;
+        var result = await api.ProfileAsync(CancellationToken.None);
+        if (result.IsSuccess) _profile = result.Value;
+    }
+
+    private async Task SelectRoleAsync(ChangeEventArgs args)
+    {
+        if (_changing || args.Value is not string value || _profile?.Roles.Contains(value) != true ||
+            Services.GetService<ICollateralApi>() is not { } api) return;
+        _changing = true;
+        try { _roleError = !await Role.SelectAsync(value, api); }
+        finally { _changing = false; }
+    }
+}
