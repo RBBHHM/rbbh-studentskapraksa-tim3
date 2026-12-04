@@ -9,13 +9,13 @@
         {
             <label @key="field.Name">@field.Label <input type="@field.Type" @bind="_filters[field.Name]" /></label>
         }
-        <button type="submit" disabled="@_busy">@T["common.search"]</button>
+        <RbiButton Type="RbiButtonType.Submit" Disabled="_busy">@T["common.search"]</RbiButton>
     </form>
 }
 <div class="module-actions">
     @foreach (var action in Definition.Actions)
     {
-        <button type="button" disabled="@_busy" @onclick="() => Select(action, default)">@action.Name</button>
+        <RbiButton Variant="RbiButtonVariant.Secondary" Disabled="_busy" OnClick="() => Select(action, default)">@action.Name</RbiButton>
     }
 </div>
 @if (_action is not null)
@@ -27,8 +27,7 @@
 @if (!_busy && _error is null && _rows.Length == 0) { <p>@T["common.empty"]</p> }
 @if (_rows.Length > 0)
 {
-    <div class="table-wrap">
-        <table>
+    <RbiTable AccessibleLabel="@Definition.Title">
             <thead><tr>
                 @foreach (var field in Definition.Columns) { <th>@field.Label</th> }
                 @if (Definition.RowActions.Length > 0) { <th>Radnje</th> }
@@ -43,15 +42,14 @@
                             <td class="module-actions">
                                 @foreach (var action in Definition.RowActions)
                                 {
-                                    <button type="button" disabled="@_busy" @onclick="() => Select(action, row)">@action.Name</button>
+                                    <RbiButton Variant="RbiButtonVariant.Secondary" Size="RbiButtonSize.Small" Disabled="_busy" OnClick="() => Select(action, row)">@action.Name</RbiButton>
                                 }
                             </td>
                         }
                     </tr>
                 }
             </tbody>
-        </table>
-    </div>
+    </RbiTable>
 }
 @if (Definition.Paginated && _totalPages > 1)
 {

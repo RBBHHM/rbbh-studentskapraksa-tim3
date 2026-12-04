@@ -81,3 +81,5 @@ appsettings.Development.Local.json
 /.vs/RBBH.CollateralAppraisal.slnx
 
 .vs/
+
+*.csproj.user

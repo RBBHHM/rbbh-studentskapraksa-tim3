@@ -1,11 +1,11 @@
 [
   {
-    "Name": "Collateral Appraisal",
+    "Name": "Collateral Appraisal (Windows Debug)",
     "Projects": [
       {
         "Path": "Backend\\CollateralAppraisal.csproj",
         "Action": "Start",
-        "DebugTarget": "http"
+        "DebugTarget": "Collateral Appraisal Backend (Windows)"
       },
       {
         "Path": "Frontend\\RBBH.CollateralAppraisal.Web.csproj",

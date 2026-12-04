@@ -30,3 +30,18 @@ IIS treba hostati ASP.NET Core publish aplikaciju i omogućiti Blazor SignalR ve
 - Uvoz i preuzimanje dokumenata, ponude, mišljenja, fakture i završna procjena.
 - Administracija korisnika, uloga i šifarnika te uvoz u dva koraka s pregledom i potvrdom.
 - Izvještaji, protokol, revizijski trag i zdravstvene provjere servisa.
+
+## Zajedničko pokretanje u Visual Studiju
+
+Iz korijena otvorite `CollateralAppraisal.slnx`, postavite konfiguraciju **Debug** i izaberite **Collateral Appraisal (Windows Debug)**. Držite checkout direktno u `%USERPROFILE%\source\repos\<repo>` da oba projekta zadovolje odobrenu putanju.
+
+| Projekt | Odobreni izvršni fajl | Lokalni URL |
+| --- | --- | --- |
+| Backend | `Backend\bin\Debug\net10.0\DATA_CORE.exe` | `http://localhost:5002` |
+| Frontend | `Frontend\bin\Debug\net10.0\DATA_CORE.exe` | `https://localhost:7183` |
+
+Backend profil pokreće odobreni fajl direktno. Backend apphost učitava `PropertyValuation.dll`, a frontend učitava svoj `DATA_CORE.dll`. Zajednički solution profil koristi jedan web `Project` profil, za frontend. Samostalni backend CLI i dalje koristi vlastite `http` i `https` profile.
+
+## Dijagnostika UAT prijave
+
+Na IIS-u otvorite `/health/live`, zatim `/app` i pregledajte prvi 302 odgovor. Domena u odredištu treba biti odobreni Keycloak, a `redirect_uri` javni HTTPS host aplikacije sa `/signin-oidc`. Ako povratak na `/signin-oidc` završi na `/error`, provjerite zapis `OIDC remote authentication failed` u logu Blazor hosta i odgovarajući događaj u Keycloaku. Provjerite confidential client, autorizacijski code flow, tačne redirect URI-je, pristup hosta prema Keycloaku i dostupnost spremišta sesije. Nakon uspješne prijave provjerite `GET /api/me` kroz 3scale. Status API-ja tada razlikuje problem gatewaya ili JWT audiencea od neuspjelog OIDC callbacka.

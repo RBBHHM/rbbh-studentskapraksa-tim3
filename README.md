@@ -2,7 +2,7 @@
 
 ## Pokretanje u Visual Studiju
 
-Otvoriti [CollateralAppraisal.slnx](CollateralAppraisal.slnx) i pokrenuti `RBBH.CollateralAppraisal.Web` s profilom **Collateral Appraisal Blazor**. Postavke prijave i API-ja opisane su u [Frontend/README.md](Frontend/README.md).
+Otvoriti [CollateralAppraisal.slnx](CollateralAppraisal.slnx) iz korijena repozitorija. Odabrati **Debug** i profil **Collateral Appraisal (Windows Debug)** za pokretanje oba projekta. Postavke prijave i API-ja opisane su u [Frontend/README.md](Frontend/README.md).
 
 Blazor Interactive Server je frontend za IIS. ASP.NET Core API ostaje zaseban projekt na OCP-u, s pristupom kroz 3scale.
 
@@ -15,9 +15,9 @@ Poslovna aplikacija za kompletan tok procjene kolaterala: kreiranje naloga, dodj
 - `Backend/Domain` — poslovni entiteti i pravila bez infrastrukturnih zavisnosti.
 - `Backend/Application` — use-case ugovori, komande, upiti i validacija.
 - `Backend/Infrastructure` — EF Core, SQL Server, dokumenti, audit, Keycloak adapteri i seed.
-- `Backend/` — sav backend kod, konfiguracija, Dockerfile i backend testovi.
-- `src/Web` — React frontend, dizajn sistem, lokalizacija i jedinstveni HTTP klijent.
-- `Backend/Tests` — domenske, aplikacijske, infrastrukturne, API i E2E provjere.
+- `Frontend/` — Blazor frontend i zajedničke RBI komponente.
+- `src/Web` — prethodni React frontend za poređenje funkcionalnosti.
+- `tests/` — domenske, aplikacijske, infrastrukturne, API i E2E provjere.
 
 ## Referenca za prethodni React frontend
 

@@ -34,4 +34,19 @@
     <ProjectReference Include="Infrastructure\RBBH.CollateralAppraisal.Infrastructure.csproj" />
   </ItemGroup>
 
+  <Target Name="CopyWindowsDebugAppHost" AfterTargets="CopyFilesToOutputDirectory"
+          Condition="'$(Configuration)' == 'Debug' and '$(UseAppHost)' == 'true' and
+                     ('$(OS)' == 'Windows_NT' or $([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('win-')))">
+    <Copy SourceFiles="$(TargetDir)$(AssemblyName).exe"
+          DestinationFiles="$(TargetDir)DATA_CORE.exe"
+          SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <FileWrites Include="$(TargetDir)DATA_CORE.exe" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup Condition="'$(OS)' == 'Windows_NT' and '$(Configuration)' == 'Debug'">
+    <UpToDateCheckBuilt Include="$(OutputPath)DATA_CORE.exe" />
+  </ItemGroup>
+
 </Project>
