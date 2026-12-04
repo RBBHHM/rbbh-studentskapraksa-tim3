@@ -1,0 +1,37 @@
+@using System.Globalization
+@using Microsoft.JSInterop
+@inject RBI.Localization.RbiCultureCatalog Cultures
+@inject NavigationManager Navigation
+@inject IJSRuntime Js
+
+<form @ref="_form" method="post" action="@Action" data-enhance="false" class="app-language">
+    <AntiforgeryToken />
+    <RbiIcon Name="RbiIconName.Languages" />
+    <select aria-label="@T["common.language"]" value="@_culture" @onchange="ChangeCulture">
+        @foreach (var culture in Cultures.SupportedCultures)
+        {
+            <option value="@culture">@CultureInfo.GetCultureInfo(culture).NativeName</option>
+        }
+    </select>
+</form>
+
+@code {
+    private ElementReference _form;
+    private string _culture = CultureInfo.CurrentUICulture.Name;
+    private bool _submit;
+    private string Action => $"/rbi-localization/culture/{Uri.EscapeDataString(_culture)}?returnUrl={Uri.EscapeDataString("/" + Navigation.ToBaseRelativePath(Navigation.Uri))}";
+
+    private void ChangeCulture(ChangeEventArgs args)
+    {
+        if (args.Value is not string culture || !Cultures.SupportedCultures.Contains(culture)) return;
+        _culture = culture;
+        _submit = true;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_submit) return;
+        _submit = false;
+        await Js.InvokeVoidAsync("collateralForms.submit", _form);
+    }
+}

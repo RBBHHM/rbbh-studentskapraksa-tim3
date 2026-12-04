@@ -15,6 +15,7 @@
             </a>
             <div class="app-header__actions">
                 <RBI.DesignSystem.Components.Theme.RbiThemePicker Label="@T["theme.toggle"]" LightLabel="@T["theme.light"]" DarkLabel="@T["theme.dark"]" SystemLabel="@T["theme.system"]" />
+                <LanguageSwitcher />
                 @if (_signedIn)
                 {
                     @if (_profile is { } profile)

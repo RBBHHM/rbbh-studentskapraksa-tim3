@@ -48,3 +48,9 @@ Na IIS-u otvorite `/health/live`, zatim `/app` i pregledajte prvi 302 odgovor. D
 
 
 Kod greške 404 nakon prijave prvo provjerite `/api/me`. Frontend na konfiguriranu adresu servisa dodaje `api/…`. Ako je unesena adresa završavala s `/api`, frontend normalizira putanju da segment postoji samo jednom. Log `ApiResponseDiagnostics` prikazuje HTTP status, host i putanju bez query parametara ili tokena. Ako `/api/me` radi, a samo `/api/notifications/mine` vraća 404, provjerite mapiranje te rute na 3scale i verziju backenda iza gatewaya.
+
+### Prefiks rute na 3scale
+
+Zadana konfiguracija dodaje `api/` putanjama backenda. Ako administrator potvrdi da javna 3scale ruta koristi drugačiji prefiks, postavite `Apis:RoutePrefix` na taj prefiks. Prazna vrijednost odgovara ruti na kojoj gateway nudi `/me` i `/notifications/mine` direktno ispod `Apis:BaseUrl`. Kod eksplicitnog prefiksa `Apis:BaseUrl` se koristi kao korijen servisa, uz dopisanu završnu kosu crtu.
+
+U razvojnom okruženju poruka za 404 prikazuje izračunato odredište profila. Log `ApiResponseDiagnostics` daje putanju konkretnog poziva.

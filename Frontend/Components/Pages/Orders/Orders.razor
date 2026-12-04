@@ -2,7 +2,7 @@
 @inject IServiceProvider Services
 
 <PageTitle>@T["navigation.orders"]</PageTitle>
-<h1>@T["navigation.orders"]</h1>
+<PageHeader Title="@T["navigation.orders"]" Icon="RbiIconName.FileText" />
 @if (Api is null)
 {
     <RbiAlert Title="@T["profile.unconfigured"]" />

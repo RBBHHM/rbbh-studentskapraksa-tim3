@@ -22,7 +22,17 @@ public static class AppApi
             throw new InvalidOperationException("Configure Apis:BaseUrl with the API service or gateway URL.");
         }
 
-        var serviceRoot = NormalizeServiceRoot(baseUrl);
+        var configuredPrefix = configuration["Apis:RoutePrefix"];
+        var prefix = (configuredPrefix ?? "api").Trim('/');
+        if (prefix.Length != 0 && prefix.Split('/').Any(segment =>
+            segment.Length == 0 || segment.Any(character =>
+                !char.IsAsciiLetterOrDigit(character) && character is not ('-' or '_'))))
+            throw new InvalidOperationException("Apis:RoutePrefix must be empty or contain only URL path segments.");
+
+        var serviceRoot = configuredPrefix is null
+            ? NormalizeServiceRoot(baseUrl)
+            : new UriBuilder(baseUrl) { Path = baseUrl.AbsolutePath.TrimEnd('/') + "/" }.Uri;
+        services.AddSingleton(new ApiRouting(serviceRoot, prefix.Length == 0 ? "" : prefix + "/"));
         services.AddTransient<ApplicationCultureHandler>();
         services.AddTransient<ApiResponseDiagnostics>();
         services.AddTransient<ActiveRole.HeaderHandler>();

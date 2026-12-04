@@ -4,15 +4,15 @@
 @inject IServiceProvider Services
 
 <form class="action-form" @onsubmit="ExecuteAsync" @onsubmit:preventDefault>
-    <h2>@Action.Name</h2>
+    <h2>@T[Action.LabelKey]</h2>
     <fieldset disabled="@_busy">
         @foreach (var field in Action.Fields)
         {
             <label @key="field.Name">
-                @field.Label
+                @T[field.LabelKey]
                 @if (field.Type == "boolean")
                 {
-                    <select @bind="_values[field.Name]"><option value="false">Ne</option><option value="true">Da</option></select>
+                    <select @bind="_values[field.Name]"><option value="false">@T["common.no"]</option><option value="true">@T["common.yes"]</option></select>
                 }
                 else
                 {
@@ -23,7 +23,7 @@
         }
         @if (Action.FileField is not null)
         {
-            <label>Datoteka <InputFile OnChange="SelectFile" /></label>
+            <label>@T["registry.file"] <InputFile OnChange="SelectFile" /></label>
         }
         <RbiButton Type="RbiButtonType.Submit" Disabled="_busy">@T["common.confirm"]</RbiButton>
         <RbiButton Variant="RbiButtonVariant.Secondary" Disabled="_busy" OnClick="() => Close.InvokeAsync()">@T["common.back"]</RbiButton>
@@ -33,7 +33,7 @@
 @if (_invalid) { <RbiAlert Tone="RbiAlertTone.Danger" Title="@T["errors.form-input"]" /> }
 @if (_response is { } response)
 {
-    <details open><summary>Rezultat</summary><pre>@JsonSerializer.Serialize(response, DisplayOptions)</pre></details>
+    <details open><summary>@T["common.result"]</summary><pre>@JsonSerializer.Serialize(response, DisplayOptions)</pre></details>
 }
 
 @code {

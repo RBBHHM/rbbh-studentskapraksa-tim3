@@ -1,22 +1,22 @@
 @page "/app/health"
 @inject IServiceProvider Services
 
-<PageTitle>Zdravlje sistema</PageTitle>
-<h1>Zdravlje sistema</h1>
+<PageTitle>@T["navigation.health"]</PageTitle>
+<PageHeader Title="@T["navigation.health"]" Icon="RbiIconName.Gauge" />
 @if (Services.GetService<ICollateralApi>() is null)
 {
     <RbiAlert Title="@T["profile.unconfigured"]" />
 }
 else
 {
-    <RbiButton Disabled="_busy" OnClick="LoadAsync">Provjeri</RbiButton>
+    <RbiButton Disabled="_busy" OnClick="LoadAsync">@T["common.check"]</RbiButton>
     @foreach (var check in _checks)
     {
         <article class="app-card">
-            <h2>@check.Name</h2>
+            <h2>@T[check.Name]</h2>
             @if (check.Result is { } result)
             {
-                <p>@(result.IsSuccess ? "Dostupno" : "Nedostupno")</p>
+                <p>@T[result.IsSuccess ? "health.available" : "health.unavailable"]</p>
                 <ApiError Error="result.Error" />
             }
         </article>
@@ -33,10 +33,10 @@ else
 
     private readonly Check[] _checks =
     [
-        new("API", "api/health"),
-        new("SQL Server", "api/health/db"),
-        new("Skladište dokumenata", "api/health/storage"),
-        new("Keycloak", "api/health/auth")
+        new("health.api", "api/health"),
+        new("health.database", "api/health/db"),
+        new("health.storage", "api/health/storage"),
+        new("health.identity", "api/health/auth")
     ];
     private bool _busy;
 

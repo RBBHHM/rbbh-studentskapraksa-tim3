@@ -40,11 +40,11 @@
     <div class="module-actions">
         @if (Flag("canEdit"))
         {
-            <button @onclick="OpenEditAsync">Uredi nacrt</button>
+            <button @onclick="OpenEditAsync">@T["registry.edit-draft"]</button>
         }
         @foreach (var action in Modules.OrderActions(order.Id).Where(Visible))
         {
-            <button @onclick="() => SelectAction(action)">@action.Name</button>
+            <button @onclick="() => SelectAction(action)">@T[action.LabelKey]</button>
         }
     </div>
     <ApiError Error="_formError" />

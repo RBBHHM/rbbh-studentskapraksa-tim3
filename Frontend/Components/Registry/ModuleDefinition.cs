@@ -1,9 +1,9 @@
 using System.Globalization;
 using System.Text.Json;
 
-namespace RBBH.CollateralAppraisal.Web.Api;
+namespace RBBH.CollateralAppraisal.Web.Components.Registry;
 
-public sealed record FormField(string Name, string Label, string Type = "text", bool Required = false)
+public sealed record FormField(string Name, string LabelKey, string Type = "text", bool Required = false)
 {
     public static FormField[] Parse(string fields) => fields.Split('|', StringSplitOptions.RemoveEmptyEntries)
         .Select(entry =>
@@ -25,7 +25,7 @@ public sealed record FormField(string Name, string Label, string Type = "text", 
     };
 }
 
-public sealed record ModuleAction(string Name, HttpMethod Method, string Path, FormField[] Fields,
+public sealed record ModuleAction(string LabelKey, HttpMethod Method, string Path, FormField[] Fields,
     bool Prefill = false, bool Download = false, string? FileField = null, string? Condition = null, string? QueryField = null, bool DownloadDocument = false)
 {
     public string Resolve(JsonElement row) => Path
@@ -35,7 +35,7 @@ public sealed record ModuleAction(string Name, HttpMethod Method, string Path, F
         .Replace("{userId}", Uri.EscapeDataString(ModuleData.Text(row, "userId") is { Length: > 0 } userId ? userId : ModuleData.Text(row, "id")), StringComparison.Ordinal);
 }
 
-public sealed record ModuleDefinition(string Title, string Path, FormField[] Columns,
+public sealed record ModuleDefinition(string TitleKey, string Path, FormField[] Columns,
     FormField[] Filters, ModuleAction[] Actions, ModuleAction[] RowActions, bool Paginated = true);
 
 public static class ModuleData

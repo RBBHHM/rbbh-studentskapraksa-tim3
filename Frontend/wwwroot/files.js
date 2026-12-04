@@ -8,3 +8,9 @@ window.collateralFiles = {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 };
+
+window.collateralForms = {
+    submit(form) {
+        form.requestSubmit();
+    },
+};

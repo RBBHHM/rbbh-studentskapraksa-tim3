@@ -8,7 +8,8 @@
 }
 else if (Modules.Pages.TryGetValue(Module, out var tables))
 {
-    <PageTitle>@tables[0].Title</PageTitle>
+    <PageTitle>@T[tables[0].TitleKey]</PageTitle>
+    <PageHeader Title="@T[tables[0].TitleKey]" Icon="RbiIconName.Folder" />
     @foreach (var table in tables)
     {
         @if (Module == "code-lists")

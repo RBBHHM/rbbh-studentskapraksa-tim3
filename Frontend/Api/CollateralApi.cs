@@ -37,43 +37,43 @@ public interface ICollateralApi
     Task<RbiApiResult> ReadNotificationAsync(int id, CancellationToken cancellationToken);
 }
 
-internal sealed class CollateralApi(IRbiApiFileTransport transport, ActiveRole role) : ICollateralApi
+internal sealed class CollateralApi(IRbiApiFileTransport transport, ActiveRole role, ApiRouting routing) : ICollateralApi
 {
     public Task<RbiApiResult<JsonElement>> ReadAsync(string path, CancellationToken cancellationToken) =>
-        role.SendAsync(() => transport.GetAsync<JsonElement>(path, cancellationToken));
+        role.SendAsync(() => transport.GetAsync<JsonElement>(routing.RelativePath(path), cancellationToken));
 
     public Task<RbiApiResult> WriteAsync(HttpMethod method, string path, object? body, CancellationToken cancellationToken) =>
-        role.SendAsync(() => transport.SendAsync(method, path, body, cancellationToken));
+        role.SendAsync(() => transport.SendAsync(method, routing.RelativePath(path), body, cancellationToken));
 
     public Task<RbiApiResult<JsonElement>> UploadAsync(string path, MultipartFormDataContent content, CancellationToken cancellationToken) =>
-        role.SendAsync(() => transport.PostMultipartAsync<JsonElement>(path, content, cancellationToken));
+        role.SendAsync(() => transport.PostMultipartAsync<JsonElement>(routing.RelativePath(path), content, cancellationToken));
 
     public Task<RbiApiResult<RbiApiFile>> DownloadAsync(string path, CancellationToken cancellationToken) =>
-        role.SendAsync(() => transport.DownloadAsync(path, cancellationToken: cancellationToken));
+        role.SendAsync(() => transport.DownloadAsync(routing.RelativePath(path), cancellationToken: cancellationToken));
     public Task<RbiApiResult<UserProfile>> ProfileAsync(CancellationToken cancellationToken) =>
-        role.SendAsync(() => transport.GetAsync<UserProfile>("api/me", cancellationToken));
+        role.SendAsync(() => transport.GetAsync<UserProfile>(routing.RelativePath("api/me"), cancellationToken));
 
     public Task<RbiApiResult<PageResult<OrderRow>>> OrdersAsync(string search, int page, CancellationToken cancellationToken) =>
-        role.SendAsync(() => transport.GetAsync<PageResult<OrderRow>>($"api/orders?page={page}&pageSize=20&search={Uri.EscapeDataString(search)}", cancellationToken));
+        role.SendAsync(() => transport.GetAsync<PageResult<OrderRow>>(routing.RelativePath($"api/orders?page={page}&pageSize=20&search={Uri.EscapeDataString(search)}"), cancellationToken));
 
     public Task<RbiApiResult<OrderDetail>> OrderAsync(int id, CancellationToken cancellationToken) =>
-        role.SendAsync(() => transport.GetAsync<OrderDetail>($"api/orders/{id}/detail", cancellationToken));
+        role.SendAsync(() => transport.GetAsync<OrderDetail>(routing.RelativePath($"api/orders/{id}/detail"), cancellationToken));
 
     public Task<RbiApiResult> SubmitOrderAsync(int id, CancellationToken cancellationToken) =>
-        role.SendAsync(() => transport.SendAsync(HttpMethod.Post, $"api/orders/{id}/submit", cancellationToken: cancellationToken));
+        role.SendAsync(() => transport.SendAsync(HttpMethod.Post, routing.RelativePath($"api/orders/{id}/submit"), cancellationToken: cancellationToken));
 
     public Task<RbiApiResult> CancelOrderAsync(int id, CancellationToken cancellationToken) =>
-        role.SendAsync(() => transport.SendAsync(HttpMethod.Delete, $"api/orders/{id}", cancellationToken: cancellationToken));
+        role.SendAsync(() => transport.SendAsync(HttpMethod.Delete, routing.RelativePath($"api/orders/{id}"), cancellationToken: cancellationToken));
 
     public Task<RbiApiResult<PageResult<TaskRow>>> TasksAsync(int page, CancellationToken cancellationToken) =>
-        role.SendAsync(() => transport.GetAsync<PageResult<TaskRow>>($"api/tasks/my?page={page}&pageSize=20", cancellationToken));
+        role.SendAsync(() => transport.GetAsync<PageResult<TaskRow>>(routing.RelativePath($"api/tasks/my?page={page}&pageSize=20"), cancellationToken));
 
     public Task<RbiApiResult> AcceptTaskAsync(int id, CancellationToken cancellationToken) =>
-        role.SendAsync(() => transport.SendAsync(HttpMethod.Post, $"api/tasks/{id}/accept", cancellationToken: cancellationToken));
+        role.SendAsync(() => transport.SendAsync(HttpMethod.Post, routing.RelativePath($"api/tasks/{id}/accept"), cancellationToken: cancellationToken));
 
     public Task<RbiApiResult<PageResult<NotificationRow>>> NotificationsAsync(int page, CancellationToken cancellationToken) =>
-        role.SendAsync(() => transport.GetAsync<PageResult<NotificationRow>>($"api/notifications/mine?page={page}&pageSize=20", cancellationToken));
+        role.SendAsync(() => transport.GetAsync<PageResult<NotificationRow>>(routing.RelativePath($"api/notifications/mine?page={page}&pageSize=20"), cancellationToken));
 
     public Task<RbiApiResult> ReadNotificationAsync(int id, CancellationToken cancellationToken) =>
-        role.SendAsync(() => transport.SendAsync(HttpMethod.Post, $"api/notifications/{id}/read", cancellationToken: cancellationToken));
+        role.SendAsync(() => transport.SendAsync(HttpMethod.Post, routing.RelativePath($"api/notifications/{id}/read"), cancellationToken: cancellationToken));
 }

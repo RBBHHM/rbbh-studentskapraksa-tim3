@@ -3,7 +3,7 @@
 @inject IServiceProvider Services
 
 <PageTitle>@T["app.title"]</PageTitle>
-<h1>@T["app.title"]</h1>
+<PageHeader Title="@T["app.title"]" Icon="RbiIconName.Gauge" />
 @if (Services.GetService<ICollateralApi>() is null)
 {
     <RbiAlert Title="@T["profile.unconfigured"]" />
