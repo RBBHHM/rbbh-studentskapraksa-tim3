@@ -235,6 +235,9 @@
     "health.api": "API",
     "health.database": "SQL Server",
     "health.identity": "Keycloak",
-    "errors.local-backend-offline": "Lokalni backend se još ne javlja. Pokrenite profil Collateral Appraisal (Windows Debug) i provjerite da API sluša na portu 5002."
+    "errors.local-backend-offline": "Lokalni backend se još ne javlja. Pokrenite profil Collateral Appraisal (Windows Debug) i provjerite da API sluša na portu 5002.",
+    "errors.token-audience": "Keycloak token nije izdan za ovaj API. Provjerite Keycloak__Audience i audience mapper za frontend klijenta.",
+    "errors.token-issuer": "API ne prepoznaje izdavaoca tokena. Provjerite da frontend i backend koriste isti Keycloak realm.",
+    "errors.sign-in-again": "Sesija više nema upotrebljiv API token. Prijavite se ponovo."
   }
 }

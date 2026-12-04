@@ -5,32 +5,45 @@
 @if (Error is { } error)
 {
     <div class="app-api-error">
-    <RbiAlert Tone="RbiAlertTone.Danger" Title="@T[MessageKey]" />
-    @if (!string.IsNullOrWhiteSpace(error.TraceId))
-    {
-        <p>@T["errors.reference"] <code>@error.TraceId</code></p>
-    }
-    @if (Host.IsDevelopment() && (error.StatusCode == System.Net.HttpStatusCode.NotFound || error.Code == "backend.connection_refused") &&
-         Services.GetService<ApiRouting>() is { } routing)
-    {
-        <p>@T["errors.api-target"] <code>@routing.ProfileDestination</code></p>
-    }
+        <RbiAlert Tone="RbiAlertTone.Danger" Title="@T[MessageKey]" />
+        @if (!string.IsNullOrWhiteSpace(error.TraceId))
+        {
+            <p>@T["errors.reference"] <code>@error.TraceId</code></p>
+        }
+        @if (Host.IsDevelopment() && (error.StatusCode == System.Net.HttpStatusCode.NotFound || error.Code == "backend.connection_refused") &&
+             Services.GetService<ApiRouting>() is { } routing)
+        {
+            <p>@T["errors.api-target"] <code>@routing.ProfileDestination</code></p>
+        }
+        @if (NeedsSignIn)
+        {
+            <RbiButton Href="/authentication/login?returnUrl=%2Fapp" Variant="RbiButtonVariant.Secondary">@T["profile.sign-in"]</RbiButton>
+        }
     </div>
 }
 
 @code {
     [Parameter] public bool IsCollection { get; set; }
     [Parameter] public RbiApiError? Error { get; set; }
-    private string MessageKey => Error?.Code == "backend.connection_refused"
-        ? "errors.local-backend-offline"
-        : (int?)Error?.StatusCode switch
+
+    private bool NeedsSignIn => Error is { Kind: RbiApiErrorKind.Unauthorized, StatusCode: null }
+        || Error?.Code is "auth.token_expired" or "auth.token_missing";
+
+    private string MessageKey => Error?.Code switch
     {
-        400 or 422 => "errors.validation",
-        401 => "errors.unauthorized",
-        403 => "errors.forbidden",
-        404 when IsCollection => "errors.api-route",
-        404 => "errors.not-found",
-        409 => "errors.conflict",
-        _ => "errors.unavailable"
+        "backend.connection_refused" => "errors.local-backend-offline",
+        "auth.invalid_audience" => "errors.token-audience",
+        "auth.invalid_issuer" => "errors.token-issuer",
+        _ when NeedsSignIn => "errors.sign-in-again",
+        _ => (int?)Error?.StatusCode switch
+        {
+            400 or 422 => "errors.validation",
+            401 => "errors.unauthorized",
+            403 => "errors.forbidden",
+            404 when IsCollection => "errors.api-route",
+            404 => "errors.not-found",
+            409 => "errors.conflict",
+            _ => "errors.unavailable"
+        }
     };
 }

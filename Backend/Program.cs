@@ -1,4 +1,5 @@
 using dotenv.net;
+using Microsoft.EntityFrameworkCore;
 using RBBH.CollateralAppraisal.Api.Extensions;
 using RBBH.CollateralAppraisal.Infrastructure.Auth;
 using RBBH.CollateralAppraisal.Infrastructure.Persistence;
@@ -27,7 +28,17 @@ var databaseWarning = app.Services.GetService<DatabaseStartupWarning>();
 if (databaseWarning is not null)
     app.Logger.LogWarning("{DatabaseWarning}", databaseWarning.Message);
 
-await app.ApplyMigrationsAsync();
+if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("LocalDevelopment:RequireConfiguredServices"))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    if (!await db.Database.CanConnectAsync())
+        throw new InvalidOperationException("Lokalni profil ne može uspostaviti vezu s konfigurisanom SQL Server bazom.");
+}
+else
+{
+    await app.ApplyMigrationsAsync();
+}
 
 if (app.Environment.IsDevelopment())
 {

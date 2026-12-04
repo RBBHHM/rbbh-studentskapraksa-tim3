@@ -3,6 +3,8 @@ using CK = RBBH.CollateralAppraisal.Application.Common.Constants.CodebookKeys;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -58,19 +60,30 @@ public static class DependencyInjection
         var configuredKeycloak = configuration.GetValue<bool>("Keycloak:Enabled") &&
             !string.IsNullOrWhiteSpace(configuration["Keycloak:Authority"]) &&
             !string.IsNullOrWhiteSpace(configuration["Keycloak:Audience"]);
+        var requireConfiguredServices = env?.IsDevelopment() == true &&
+            configuration.GetValue<bool>("LocalDevelopment:RequireConfiguredServices");
+        if (requireConfiguredServices && !configuredKeycloak)
+            throw new InvalidOperationException(
+                "Lokalni profil zahtijeva Keycloak. U .env postavite Keycloak__Enabled=true, Keycloak__Authority i Keycloak__Audience.");
+
         var useInMemoryDatabase = env?.IsEnvironment("Testing") == true;
 
         if (env?.IsEnvironment("Testing") != true)
         {
             var temporaryLocalDatabase = env?.IsDevelopment() == true &&
                 configuration.GetValue<bool>("LocalDevelopment:UseTemporaryDatabase");
-            var databaseConfigured = !temporaryLocalDatabase && ConnectionHelper.IsConfigured(configuration);
+            var databaseConfigured = (requireConfiguredServices || !temporaryLocalDatabase) &&
+                ConnectionHelper.IsConfigured(configuration);
+            if (requireConfiguredServices && !databaseConfigured)
+                throw new InvalidOperationException(
+                    "Lokalni profil zahtijeva SQL Server. U .env postavite Database__ServerName i Database__Name.");
+
             var connectionString = databaseConfigured
                 ? ConnectionHelper.BuildConnection(configuration)
                 : null;
             string? fallbackReason = null;
 
-            if (databaseConfigured && env?.IsDevelopment() == true &&
+            if (!requireConfiguredServices && databaseConfigured && env?.IsDevelopment() == true &&
                 !ConnectionHelper.CanConnect(connectionString!, out fallbackReason))
             {
                 services.AddSingleton(new DatabaseStartupWarning(
@@ -252,6 +265,7 @@ public static class DependencyInjection
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                 .AddJwtBearer(options =>
             {
+                options.IncludeErrorDetails   = false;
                 options.Authority             = keycloak.Authority;
                 options.Audience              = keycloak.Audience;
                 options.RequireHttpsMetadata  = keycloak.RequireHttpsMetadata;
@@ -275,7 +289,10 @@ public static class DependencyInjection
                         if (context.Exception is SecurityTokenExpiredException)
                             context.Response.Headers["Token-Expired"] = "true";
                         return Task.CompletedTask;
-                    }
+                    },
+                    OnChallenge = env?.IsDevelopment() == true
+                        ? WriteDevelopmentJwtChallengeAsync
+                        : _ => Task.CompletedTask
                 };
             });
         }
@@ -297,4 +314,30 @@ public static class DependencyInjection
 
         return services;
     }
+
+    private static Task WriteDevelopmentJwtChallengeAsync(JwtBearerChallengeContext context)
+    {
+        if (context.Response.HasStarted)
+            return Task.CompletedTask;
+
+        var code = context.AuthenticateFailure switch
+        {
+            SecurityTokenInvalidAudienceException => "auth.invalid_audience",
+            SecurityTokenInvalidIssuerException => "auth.invalid_issuer",
+            SecurityTokenExpiredException => "auth.token_expired",
+            null => "auth.token_missing",
+            _ => "auth.invalid_token"
+        };
+
+        context.HttpContext.RequestServices.GetRequiredService<ILoggerFactory>()
+            .CreateLogger("CollateralAppraisal.Authentication")
+            .LogWarning("API authentication challenge {Code}. Trace {TraceId}",
+                code, context.HttpContext.TraceIdentifier);
+
+        context.HandleResponse();
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        context.Response.Headers.WWWAuthenticate = context.Options.Challenge;
+        return context.Response.WriteAsJsonAsync(new { code, traceId = context.HttpContext.TraceIdentifier });
+    }
+
 }

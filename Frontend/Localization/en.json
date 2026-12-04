@@ -235,6 +235,9 @@
     "health.api": "API",
     "health.database": "SQL Server",
     "health.identity": "Keycloak",
-    "errors.local-backend-offline": "The local backend is not responding yet. Start the Collateral Appraisal (Windows Debug) profile and check that the API listens on port 5002."
+    "errors.local-backend-offline": "The local backend is not responding yet. Start the Collateral Appraisal (Windows Debug) profile and check that the API listens on port 5002.",
+    "errors.token-audience": "The Keycloak token was not issued for this API. Check Keycloak__Audience and the frontend client audience mapper.",
+    "errors.token-issuer": "The API does not recognize the token issuer. Check that the frontend and backend use the same Keycloak realm.",
+    "errors.sign-in-again": "The session no longer has a usable API token. Sign in again."
   }
 }
