@@ -1,5 +1,6 @@
 @page "/app/{Module}"
 @inject IdentityConfiguration Identity
+@using System.Text.Json
 
 @if (!Identity.Enabled)
 {
@@ -10,14 +11,17 @@ else if (Modules.Pages.TryGetValue(Module, out var tables))
     <PageTitle>@tables[0].Title</PageTitle>
     @foreach (var table in tables)
     {
-        <ModuleTable @key="table" Definition="table" />
+        @if (Module == "code-lists")
+        {
+            <ModuleTable @key="table" Definition="table" OnOpenRow="SelectCode" />
+        }
+        else
+        {
+            <ModuleTable @key="table" Definition="table" />
+        }
     }
     @if (Module == "code-lists")
     {
-        <form class="search" @onsubmit="SelectCode" @onsubmit:preventDefault>
-            <label>Šifra šifarnika <input required maxlength="100" @bind="_code" /></label>
-            <button type="submit">Otvori vrijednosti</button>
-        </form>
         @if (_selectedCode is not null)
         {
             <ModuleTable @key="_selectedCode" Definition="@Modules.Values(_selectedCode)" />
@@ -31,12 +35,13 @@ else
 
 @code {
     [Parameter] public string Module { get; set; } = "";
-    private string _code = "";
     private string? _selectedCode;
 
-    private void SelectCode()
+    protected override void OnParametersSet() => _selectedCode = null;
+
+    private void SelectCode(JsonElement row)
     {
-        var value = _code.Trim();
+        var value = ModuleData.Text(row, "code");
         if (value.Length > 0 && value.All(character => char.IsAsciiLetterOrDigit(character) || character is '_' or '-'))
             _selectedCode = value;
     }

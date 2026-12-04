@@ -1,0 +1,8 @@
+<NavLink class="app-nav__link" href="@Item.Href" Match="@(Item.Path.Length == 0 ? NavLinkMatch.All : NavLinkMatch.Prefix)">
+    <RbiIcon Name="Item.Icon" Class="app-nav__icon" />
+    <span>@T[Item.LabelKey]</span>
+</NavLink>
+
+@code {
+    [Parameter, EditorRequired] public AppNavigationItem Item { get; set; } = default!;
+}

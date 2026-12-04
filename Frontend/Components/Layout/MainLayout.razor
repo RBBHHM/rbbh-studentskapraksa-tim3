@@ -1,64 +1,123 @@
 @inherits LayoutComponentBase
+@implements IDisposable
 @inject NavigationManager Navigation
 @inject IdentityConfiguration Identity
 @inject IServiceProvider Services
 @inject ActiveRole Role
 
-<header class="app-header">
-    <a href="/app">
-        <img src="_content/RBI.DesignSystem/assets/logos/rbi-bank-squared-col.png" alt="" width="32" height="32" />
-        @T["app.title"]
-    </a>
-    @if (_profile is { Roles.Count: > 1 } profile)
-    {
-        <label>Aktivna uloga
-            <select value="@Role.Value" @onchange="SelectRoleAsync" disabled="@_changing">
-                <option value="">Odaberite ulogu</option>
-                @foreach (var role in profile.Roles) { <option value="@role">@role</option> }
-            </select>
-        </label>
-    }
-    <AuthorizeView>
-        <Authorized>
-            <form method="post" action="/authentication/logout?returnUrl=/signed-out" data-enhance="false">
-                <AntiforgeryToken />
-                <button type="submit">@T["profile.sign-out"]</button>
-            </form>
-        </Authorized>
-    </AuthorizeView>
-</header>
-@if (Identity.Enabled && !Navigation.Uri.EndsWith("/error", StringComparison.Ordinal) &&
-     !Navigation.Uri.EndsWith("/signed-out", StringComparison.Ordinal))
-{
-    <nav aria-label="@T["navigation.label"]">
-        <NavLink href="/app" Match="NavLinkMatch.All">@T["navigation.home"]</NavLink>
-        <NavLink href="/app/orders">@T["navigation.orders"]</NavLink>
-        <NavLink href="/app/tasks">@T["navigation.tasks"]</NavLink>
-        <NavLink href="/app/notifications">@T["navigation.notifications"]</NavLink>
-        @foreach (var module in Modules.Pages)
+<a class="app-skip" href="#app-main">@T["navigation.skip"]</a>
+<div class="app-shell">
+    <header class="app-header">
+        <div class="app-header__bar">
+            <a class="app-brand" href="/app" aria-label="@T["app.title"]">
+                <span class="app-brand__logo" aria-hidden="true"></span>
+                <span class="app-brand__product">@T["app.title"]</span>
+            </a>
+            <div class="app-header__actions">
+                <RBI.DesignSystem.Components.Theme.RbiThemePicker Label="@T["theme.toggle"]" LightLabel="@T["theme.light"]" DarkLabel="@T["theme.dark"]" SystemLabel="@T["theme.system"]" />
+                @if (_signedIn)
+                {
+                    @if (_profile is { } profile)
+                    {
+                        <span class="app-user">
+                            <RbiIcon Name="RbiIconName.UserRound" />
+                            <span class="app-user__name">@(profile.DisplayName ?? profile.Username)</span>
+                        </span>
+                    }
+                    <form method="post" action="/authentication/logout?returnUrl=/signed-out" data-enhance="false" class="app-signout">
+                        <AntiforgeryToken />
+                        <RbiButton Type="RbiButtonType.Submit" Variant="RbiButtonVariant.Ghost" IconOnly AccessibleLabel="@T["profile.sign-out"]">
+                            <RbiIcon Name="RbiIconName.LogOut" />
+                        </RbiButton>
+                    </form>
+                }
+                @if (ShowNavigation)
+                {
+                    <RbiButton Variant="RbiButtonVariant.Ghost" IconOnly AccessibleLabel="@T["navigation.toggle"]"
+                               Class="app-menu-toggle" OnClick="ToggleMenu" aria-expanded="@(_menuOpen ? "true" : "false")" aria-controls="app-aside">
+                        <RbiIcon Name="@(_menuOpen ? RbiIconName.X : RbiIconName.Menu)" />
+                    </RbiButton>
+                }
+            </div>
+        </div>
+    </header>
+    <div class="app-body @(!ShowNavigation ? "app-body--standalone" : null)">
+        @if (ShowNavigation)
         {
-            <NavLink href="@($"/app/{module.Key}")">@module.Value[0].Title</NavLink>
+            <aside id="app-aside" class="app-aside" data-open="@(_menuOpen ? "true" : "false")">
+                @if (_profile is { Roles.Count: > 1 } profile)
+                {
+                    <label class="app-role">
+                        @T["profile.active-role"]
+                        <select value="@Role.Value" @onchange="SelectRoleAsync" disabled="@_changing">
+                            <option value="">@T["profile.select-role"]</option>
+                            @foreach (var role in profile.Roles) { <option value="@role">@role</option> }
+                        </select>
+                    </label>
+                }
+                <div class="app-nav">
+                    <div class="app-nav__areas">
+                        <div class="app-nav__area">
+                            <p class="app-nav__eyebrow">@T["navigation.work"]</p>
+                            <nav class="app-nav__list" aria-label="@T["navigation.work"]">
+                                @foreach (var item in AppNavigation.Work.Where(item => item.IsVisible(_profile)))
+                                {
+                                    <NavEntry @key="item.Path" Item="item" />
+                                }
+                            </nav>
+                        </div>
+                        @if (AppNavigation.Administration.Any(item => item.IsVisible(_profile)))
+                        {
+                            <div class="app-nav__area">
+                                <p class="app-nav__eyebrow">@T["navigation.administration"]</p>
+                                <nav class="app-nav__list" aria-label="@T["navigation.administration"]">
+                                    @foreach (var item in AppNavigation.Administration.Where(item => item.IsVisible(_profile)))
+                                    {
+                                        <NavEntry @key="item.Path" Item="item" />
+                                    }
+                                </nav>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </aside>
         }
-    </nav>
-}
-<main class="app-content">
-    @if (_roleError) { <RbiAlert Title="@T["errors.forbidden"]" /> }
-    <div @key="Role.Value">@Body</div>
-</main>
+        <main class="app-main" id="app-main" tabindex="-1">
+            @if (_roleError) { <RbiAlert Tone="RbiAlertTone.Danger" Title="@T["errors.forbidden"]" /> }
+            <div @key="Role.Value">@Body</div>
+        </main>
+    </div>
+</div>
 
 @code {
     [CascadingParameter] private Task<AuthenticationState>? Authentication { get; set; }
     private UserProfile? _profile;
     private bool _changing;
+    private bool _menuOpen;
+    private bool _signedIn;
+    private bool ShowNavigation => _signedIn && Identity.Enabled && IsAppPage;
+    private bool IsAppPage => Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0] is "" or "app" || Navigation.ToBaseRelativePath(Navigation.Uri).StartsWith("app/", StringComparison.Ordinal);
     private bool _roleError;
 
     protected override async Task OnInitializedAsync()
     {
-        if (Authentication is not { } auth || (await auth).User.Identity?.IsAuthenticated != true ||
+        Navigation.LocationChanged += RouteChanged;
+        _signedIn = Authentication is { } auth && (await auth).User.Identity?.IsAuthenticated == true;
+        if (!_signedIn ||
             Services.GetService<ICollateralApi>() is not { } api) return;
         var result = await api.ProfileAsync(CancellationToken.None);
         if (result.IsSuccess) _profile = result.Value;
     }
+
+    private void ToggleMenu() => _menuOpen = !_menuOpen;
+
+    private void RouteChanged(object? sender, LocationChangedEventArgs args) => _ = InvokeAsync(() =>
+    {
+        _menuOpen = false;
+        StateHasChanged();
+    });
+
+    public void Dispose() => Navigation.LocationChanged -= RouteChanged;
 
     private async Task SelectRoleAsync(ChangeEventArgs args)
     {

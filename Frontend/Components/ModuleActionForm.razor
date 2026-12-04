@@ -25,12 +25,12 @@
         {
             <label>Datoteka <InputFile OnChange="SelectFile" /></label>
         }
-        <button type="submit">@T["common.confirm"]</button>
-        <button type="button" @onclick="Close">@T["common.back"]</button>
+        <RbiButton Type="RbiButtonType.Submit" Disabled="_busy">@T["common.confirm"]</RbiButton>
+        <RbiButton Variant="RbiButtonVariant.Secondary" Disabled="_busy" OnClick="() => Close.InvokeAsync()">@T["common.back"]</RbiButton>
     </fieldset>
 </form>
 <ApiError Error="_error" />
-@if (_invalid) { <p role="alert">Provjerite vrijednosti i veličinu datoteke (do 25 MB).</p> }
+@if (_invalid) { <RbiAlert Tone="RbiAlertTone.Danger" Title="@T["errors.form-input"]" /> }
 @if (_response is { } response)
 {
     <details open><summary>Rezultat</summary><pre>@JsonSerializer.Serialize(response, DisplayOptions)</pre></details>

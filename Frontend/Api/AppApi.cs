@@ -17,21 +17,33 @@ public static class AppApi
         if (!Uri.TryCreate(value, UriKind.Absolute, out var baseUrl) ||
             (baseUrl.Scheme != Uri.UriSchemeHttps &&
                 (!environment.IsDevelopment() || baseUrl.Scheme != Uri.UriSchemeHttp)) ||
-            baseUrl.UserInfo.Length != 0 || baseUrl.Query.Length != 0 || baseUrl.Fragment.Length != 0 ||
-            !baseUrl.AbsolutePath.EndsWith('/'))
+            baseUrl.UserInfo.Length != 0 || baseUrl.Query.Length != 0 || baseUrl.Fragment.Length != 0)
         {
-            throw new InvalidOperationException("Configure Apis:BaseUrl with the gateway URL ending in '/'.");
+            throw new InvalidOperationException("Configure Apis:BaseUrl with the API service or gateway URL.");
         }
 
+        var serviceRoot = NormalizeServiceRoot(baseUrl);
         services.AddTransient<ApplicationCultureHandler>();
+        services.AddTransient<ApiResponseDiagnostics>();
         services.AddTransient<ActiveRole.HeaderHandler>();
         services.AddRbiApiClient<ICollateralApi, CollateralApi>("CollateralAppraisal", options =>
         {
-            options.BaseUrl = baseUrl;
+            options.BaseUrl = serviceRoot;
             options.Timeout = TimeSpan.FromSeconds(30);
         })
         .AddHttpMessageHandler<ApplicationCultureHandler>()
+        .AddHttpMessageHandler<ApiResponseDiagnostics>()
         .AddHttpMessageHandler<ActiveRole.HeaderHandler>()
         .AddRbiUserAccessToken();
+    }
+
+    internal static Uri NormalizeServiceRoot(Uri configuredUrl)
+    {
+        var path = configuredUrl.AbsolutePath.TrimEnd('/');
+        // Clients describe routes relative to the API service, including their api/ prefix.
+        if (path.EndsWith("/api", StringComparison.OrdinalIgnoreCase))
+            path = path[..^4];
+
+        return new UriBuilder(configuredUrl) { Path = path + "/" }.Uri;
     }
 }

@@ -14,7 +14,7 @@ else if (_profile is null && _error is null)
 }
 else if (_error is not null)
 {
-    <ApiError Error="_error" />
+    <ApiError Error="_error" IsCollection="true" />
 }
 else if (_profile is { } profile)
 {
@@ -25,7 +25,13 @@ else if (_profile is { } profile)
     }
     else
     {
-        <p>@string.Join(", ", profile.Roles)</p>
+        <p class="app-user-roles">@string.Join(", ", profile.Roles)</p>
+        <div class="app-home-grid">
+            @foreach (var item in AppNavigation.Work.Where(item => item.Path.Length > 0 && item.IsVisible(profile)))
+            {
+                <NavEntry @key="item.Path" Item="item" />
+            }
+        </div>
     }
 }
 

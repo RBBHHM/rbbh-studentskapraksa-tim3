@@ -22,7 +22,7 @@
 {
     <ModuleActionForm @key="_selection" Action="_action" Row="_selectedRow" Close="ClearAction" Changed="ReloadAsync" />
 }
-<ApiError Error="_error" />
+<ApiError Error="_error" IsCollection="true" />
 @if (_busy) { <p role="status">@T["common.loading"]</p> }
 @if (!_busy && _error is null && _rows.Length == 0) { <p>@T["common.empty"]</p> }
 @if (_rows.Length > 0)
@@ -30,16 +30,21 @@
     <RbiTable AccessibleLabel="@Definition.Title">
             <thead><tr>
                 @foreach (var field in Definition.Columns) { <th>@field.Label</th> }
-                @if (Definition.RowActions.Length > 0) { <th>Radnje</th> }
+                @if (HasRowActions) { <th>Radnje</th> }
             </tr></thead>
             <tbody>
                 @foreach (var row in _rows)
                 {
                     <tr>
                         @foreach (var field in Definition.Columns) { <td>@ModuleData.Text(row, field.Name)</td> }
-                        @if (Definition.RowActions.Length > 0)
+                        @if (HasRowActions)
                         {
                             <td class="module-actions">
+                                @if (OnOpenRow.HasDelegate)
+                                {
+                                    <RbiButton Variant="RbiButtonVariant.Secondary" Size="RbiButtonSize.Small" Disabled="_busy"
+                                               OnClick="() => OnOpenRow.InvokeAsync(row)">@T["common.open"]</RbiButton>
+                                }
                                 @foreach (var action in Definition.RowActions)
                                 {
                                     <RbiButton Variant="RbiButtonVariant.Secondary" Size="RbiButtonSize.Small" Disabled="_busy" OnClick="() => Select(action, row)">@action.Name</RbiButton>
@@ -58,6 +63,8 @@
 
 @code {
     [Parameter, EditorRequired] public ModuleDefinition Definition { get; set; } = default!;
+    [Parameter] public EventCallback<JsonElement> OnOpenRow { get; set; }
+    private bool HasRowActions => Definition.RowActions.Length > 0 || OnOpenRow.HasDelegate;
     private readonly Dictionary<string, string> _filters = [];
     private string _query = "";
     private JsonElement[] _rows = [];
@@ -99,7 +106,8 @@
         {
             var separator = Definition.Path.Contains('?') ? '&' : '?';
             var query = Definition.Paginated ? $"page={page}&pageSize=20{_query}" : _query.TrimStart('&');
-            var result = await api.ReadAsync($"{Definition.Path}{separator}{query}", CancellationToken.None);
+            var path = query.Length == 0 ? Definition.Path : $"{Definition.Path}{separator}{query}";
+            var result = await api.ReadAsync(path, CancellationToken.None);
             _error = result.Error;
             _rows = result.IsSuccess ? ModuleData.Rows(result.Value) : [];
             if (!result.IsSuccess) return;

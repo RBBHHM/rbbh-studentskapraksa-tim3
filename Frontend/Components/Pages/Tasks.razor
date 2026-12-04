@@ -7,7 +7,7 @@
 {
     <RbiAlert Title="@T["profile.unconfigured"]" />
 }
-<ApiError Error="_error" />
+<ApiError Error="_error" IsCollection="true" />
 @if (_busy) { <p role="status">@T["common.loading"]</p> }
 @if (_result is { } result)
 {

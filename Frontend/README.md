@@ -11,7 +11,7 @@ U Visual Studiju otvoriti rješenje i odabrati startup projekt `RBBH.CollateralA
 | `Authentication:Authority` | HTTPS URL realm-a `rbbh` na odobrenom UAT Keycloaku |
 | `Authentication:ClientId` | UAT confidential client, npr. `bc63e0fa` |
 | `Authentication:ClientSecret` | Tajna tog klijenta |
-| `Apis:BaseUrl` | Odobreni HTTPS 3scale base URL sa završnom kosom crtom |
+| `Apis:BaseUrl` | Odobreni HTTPS 3scale URL za ovaj servis. Lokalno, uz pokrenut backend, može se koristiti `http://localhost:5002/` ako njegova JWT konfiguracija prihvata Keycloak token. |
 | `ConnectionStrings:SessionCache` | Zajednički Redis dostupan aplikacijskim instancama u UAT/PROD |
 | `DataProtection:KeyDirectory` | Zaštićen i trajan direktorij ključeva zajednički instancama u UAT/PROD |
 
@@ -45,3 +45,6 @@ Backend profil pokreće odobreni fajl direktno. Backend apphost učitava `Proper
 ## Dijagnostika UAT prijave
 
 Na IIS-u otvorite `/health/live`, zatim `/app` i pregledajte prvi 302 odgovor. Domena u odredištu treba biti odobreni Keycloak, a `redirect_uri` javni HTTPS host aplikacije sa `/signin-oidc`. Ako povratak na `/signin-oidc` završi na `/error`, provjerite zapis `OIDC remote authentication failed` u logu Blazor hosta i odgovarajući događaj u Keycloaku. Provjerite confidential client, autorizacijski code flow, tačne redirect URI-je, pristup hosta prema Keycloaku i dostupnost spremišta sesije. Nakon uspješne prijave provjerite `GET /api/me` kroz 3scale. Status API-ja tada razlikuje problem gatewaya ili JWT audiencea od neuspjelog OIDC callbacka.
+
+
+Kod greške 404 nakon prijave prvo provjerite `/api/me`. Frontend na konfiguriranu adresu servisa dodaje `api/…`. Ako je unesena adresa završavala s `/api`, frontend normalizira putanju da segment postoji samo jednom. Log `ApiResponseDiagnostics` prikazuje HTTP status, host i putanju bez query parametara ili tokena. Ako `/api/me` radi, a samo `/api/notifications/mine` vraća 404, provjerite mapiranje te rute na 3scale i verziju backenda iza gatewaya.

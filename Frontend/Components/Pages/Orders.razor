@@ -12,25 +12,24 @@ else
     <form class="search" @onsubmit="SearchAsync" @onsubmit:preventDefault>
         <label for="order-search">@T["orders.search"]</label>
         <input id="order-search" @bind="_search" maxlength="200" />
-        <button type="submit" disabled="@_busy">@T["common.search"]</button>
+        <RbiButton Type="RbiButtonType.Submit" Disabled="_busy">@T["common.search"]</RbiButton>
     </form>
     @if (_canCreate)
     {
-        <button @onclick="() => _create = !_create">Nova narudžba</button>
+        <RbiButton OnClick="() => _create = !_create">@T["orders.new"]</RbiButton>
         @if (_create)
         {
             <ModuleActionForm Action="Modules.CreateOrder" Close="CloseCreate" Changed="() => LoadAsync(1)" />
         }
     }
-    <ApiError Error="_error" />
+    <ApiError Error="_error" IsCollection="true" />
     @if (_busy) { <p role="status">@T["common.loading"]</p> }
     @if (_result is { } result)
     {
         @if (result.Items.Count == 0) { <p>@T["common.empty"]</p> }
         else
         {
-            <div class="table-wrap">
-                <table>
+            <RbiTable AccessibleLabel="@T["navigation.orders"]">
                     <thead><tr><th>@T["orders.number"]</th><th>@T["orders.title"]</th><th>@T["orders.client"]</th><th>@T["common.status"]</th></tr></thead>
                     <tbody>
                         @foreach (var row in result.Items)
@@ -43,8 +42,7 @@ else
                             </tr>
                         }
                     </tbody>
-                </table>
-            </div>
+            </RbiTable>
         }
         <Pagination Page="result.Page" TotalPages="result.TotalPages" Busy="_busy" ChangePage="LoadAsync" />
     }
