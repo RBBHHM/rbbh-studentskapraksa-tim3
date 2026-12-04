@@ -9,7 +9,7 @@
     "dev": "pnpm.cmd config:dev && webpack serve --config webpack.config.cjs",
     "dev:api": "cmd /c ..\\..\\scripts\\dev-api.cmd",
     "build": "webpack --config webpack.config.cjs --mode production && node scripts/config/generate-runtime-config.mjs dist",
-    "build:all": "pnpm.cmd build && dotnet build ../../PropertyValuation/PropertyValuation.csproj --no-restore",
+    "build:all": "pnpm.cmd build && dotnet build ../../Backend/CollateralAppraisal.csproj --no-restore",
     "publish:iis": "powershell -NoProfile -ExecutionPolicy Bypass -File ..\\..\\scripts\\Publish-FrontendIis.ps1",
     "openapi:generate": "openapi-typescript http://127.0.0.1:5002/openapi/v1.json -o src/lib/api/generated/api.ts",
     "build:dev": "webpack --config webpack.config.cjs --mode development && node scripts/config/generate-runtime-config.mjs dist",

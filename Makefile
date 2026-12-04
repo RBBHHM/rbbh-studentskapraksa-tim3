@@ -1,19 +1,16 @@
 .PHONY: restore build test run-api run-web
 
 restore:
-	dotnet restore PropertyValuation/PropertyValuation.slnx --configfile PropertyValuation/nuget.config
-	cd src/Web && pnpm install
+	dotnet restore CollateralAppraisal.slnx --configfile NuGet.config
 
 build:
-	dotnet build PropertyValuation/PropertyValuation.slnx -c Release --no-restore
-	cd src/Web && pnpm build
+	dotnet build CollateralAppraisal.slnx -c Release --no-restore
 
 test:
-	dotnet test PropertyValuation/PropertyValuation.slnx --no-restore
-	cd src/Web && pnpm test
+	dotnet test CollateralAppraisal.slnx --no-restore
 
 run-api:
-	dotnet run --project PropertyValuation/PropertyValuation.csproj
+	dotnet run --project Backend/CollateralAppraisal.csproj
 
 run-web:
-	cd src/Web && pnpm dev
+	dotnet run --project Frontend/RBBH.CollateralAppraisal.Web.csproj

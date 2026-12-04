@@ -58,7 +58,7 @@ jobs:
       uses: docker/build-push-action@v5
       with:
         context: .
-        file: ${{ vars.PROJECT_PATH }}/Dockerfile
+        file: Backend/Dockerfile
         push: true
         tags: |
           ${{ vars.ARTIFACTORY_REGISTRY }}/${{ vars.ARTIFACTORY_REPOSITORY }}/${{ vars.IMAGE_NAME }}:latest

@@ -5,30 +5,25 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repo = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$web = Join-Path $repo 'src\Web'
+$project = Join-Path $repo 'Frontend\RBBH.CollateralAppraisal.Web.csproj'
+$nugetConfig = Join-Path $repo 'NuGet.config'
 $output = [System.IO.Path]::GetFullPath($OutputDirectory)
-$stage = Join-Path $output 'rbbh-collateral-appraisal-front'
+$stage = Join-Path $output "publish-$([Guid]::NewGuid().ToString('N'))"
 $zip = Join-Path $output 'rbbh-collateral-appraisal-front.zip'
-if (-not $stage.StartsWith($output, [System.StringComparison]::OrdinalIgnoreCase)) {
-    throw 'Neispravna staging putanja.'
-}
-
-Push-Location $web
-try {
-    & pnpm.cmd install --frozen-lockfile
-    if ($LASTEXITCODE -ne 0) { throw 'pnpm install nije uspio.' }
-    & pnpm.cmd localization:build
-    if ($LASTEXITCODE -ne 0) { throw 'Localization build nije uspio.' }
-    & pnpm.cmd test
-    if ($LASTEXITCODE -ne 0) { throw 'Frontend testovi nisu prošli.' }
-    & pnpm.cmd build
-    if ($LASTEXITCODE -ne 0) { throw 'Frontend build nije uspio.' }
-}
-finally { Pop-Location }
 
 New-Item -ItemType Directory -Path $output -Force | Out-Null
-if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
-Copy-Item -LiteralPath (Join-Path $web 'dist') -Destination $stage -Recurse
-if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
-Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal
+try {
+    & dotnet publish $project --configuration Release --configfile $nugetConfig --output $stage
+    if ($LASTEXITCODE -ne 0) { throw 'Blazor publish nije uspio.' }
+    foreach ($file in @('web.config', 'DATA_CORE.dll')) {
+        if (-not (Test-Path -LiteralPath (Join-Path $stage $file))) {
+            throw "Blazor paket nema $file."
+        }
+    }
+    Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip -CompressionLevel Optimal -Force
+}
+finally {
+    if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
+}
+
 Write-Host "IIS paket je spreman: $zip"

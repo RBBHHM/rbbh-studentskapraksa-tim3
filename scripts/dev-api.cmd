@@ -12,6 +12,6 @@ if /i "%~1"=="--check-config" (
   echo Database configuration loaded successfully.
   exit /b 0
 )
-dotnet build "PropertyValuation\PropertyValuation.csproj" --configuration Debug -p:UseAppHost=false
+dotnet build "Backend\CollateralAppraisal.csproj" --configuration Debug -p:UseAppHost=false
 if errorlevel 1 exit /b %errorlevel%
-dotnet "PropertyValuation\bin\Debug\net10.0\PropertyValuation.dll" --contentRoot "%~dp0..\PropertyValuation" --urls http://127.0.0.1:5002
+dotnet "Backend\bin\Debug\net10.0\PropertyValuation.dll" --contentRoot "%~dp0..\Backend" --urls http://127.0.0.1:5002

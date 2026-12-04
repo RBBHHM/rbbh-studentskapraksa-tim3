@@ -1,0 +1,45 @@
+@page "/"
+@page "/app"
+@inject IServiceProvider Services
+
+<PageTitle>@T["app.title"]</PageTitle>
+<h1>@T["app.title"]</h1>
+@if (Services.GetService<ICollateralApi>() is null)
+{
+    <RbiAlert Title="@T["profile.unconfigured"]" />
+}
+else if (_profile is null && _error is null)
+{
+    <p role="status">@T["common.loading"]</p>
+}
+else if (_error is not null)
+{
+    <ApiError Error="_error" />
+}
+else if (_profile is { } profile)
+{
+    <h2>@(profile.DisplayName ?? profile.Username)</h2>
+    @if (profile.Roles.Count == 0)
+    {
+        <RbiAlert Title="@T["profile.no-role"]" />
+    }
+    else
+    {
+        <p>@string.Join(", ", profile.Roles)</p>
+    }
+}
+
+@code {
+    private UserProfile? _profile;
+    private RBI.ApiCore.RbiApiError? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Services.GetService<ICollateralApi>() is { } api)
+        {
+            var result = await api.ProfileAsync(CancellationToken.None);
+            if (result.IsSuccess) _profile = result.Value;
+            else _error = result.Error;
+        }
+    }
+}

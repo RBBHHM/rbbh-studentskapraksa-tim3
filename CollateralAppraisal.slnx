@@ -1,0 +1,18 @@
+<Solution>
+  <Project Path="Backend/CollateralAppraisal.csproj" />
+  <Project Path="Frontend/RBBH.CollateralAppraisal.Web.csproj" />
+  <Project Path="Backend/Application/RBBH.CollateralAppraisal.Application.csproj" />
+  <Project Path="Backend/Domain/RBBH.CollateralAppraisal.Domain.csproj" />
+  <Project Path="Backend/Infrastructure/RBBH.CollateralAppraisal.Infrastructure.csproj" />
+  <Project Path="tests/Backend.InfrastructureTests/Infrastructure.Tests.csproj" />
+  <Project Path="tests/Backend.IntegrationTests/IntegrationTests.csproj" />
+  <Project Path="tests/Backend.UnitTests/UnitTests.csproj" />
+  <Project Path="tests/Web.Blazor.Browser/E2E.Tests.csproj" />
+  <Project Path="Frontend/Platform/RBI.ApiCore/RBI.ApiCore.csproj" />
+  <Project Path="Frontend/Platform/RBI.Authentication/RBI.Authentication.csproj" />
+  <Project Path="Frontend/Platform/RBI.Authorization/RBI.Authorization.csproj" />
+  <Project Path="Frontend/Platform/RBI.DesignSystem/RBI.DesignSystem.csproj" />
+  <Project Path="Frontend/Platform/RBI.Forms/RBI.Forms.csproj" />
+  <Project Path="Frontend/Platform/RBI.Hosting/RBI.Hosting.csproj" />
+  <Project Path="Frontend/Platform/RBI.Localization/RBI.Localization.csproj" />
+</Solution>

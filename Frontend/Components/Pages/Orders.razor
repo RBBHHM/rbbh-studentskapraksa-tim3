@@ -1,0 +1,98 @@
+@page "/app/orders"
+@inject IServiceProvider Services
+
+<PageTitle>@T["navigation.orders"]</PageTitle>
+<h1>@T["navigation.orders"]</h1>
+@if (Api is null)
+{
+    <RbiAlert Title="@T["profile.unconfigured"]" />
+}
+else
+{
+    <form class="search" @onsubmit="SearchAsync" @onsubmit:preventDefault>
+        <label for="order-search">@T["orders.search"]</label>
+        <input id="order-search" @bind="_search" maxlength="200" />
+        <button type="submit" disabled="@_busy">@T["common.search"]</button>
+    </form>
+    @if (_canCreate)
+    {
+        <button @onclick="() => _create = !_create">Nova narudžba</button>
+        @if (_create)
+        {
+            <ModuleActionForm Action="Modules.CreateOrder" Close="CloseCreate" Changed="() => LoadAsync(1)" />
+        }
+    }
+    <ApiError Error="_error" />
+    @if (_busy) { <p role="status">@T["common.loading"]</p> }
+    @if (_result is { } result)
+    {
+        @if (result.Items.Count == 0) { <p>@T["common.empty"]</p> }
+        else
+        {
+            <div class="table-wrap">
+                <table>
+                    <thead><tr><th>@T["orders.number"]</th><th>@T["orders.title"]</th><th>@T["orders.client"]</th><th>@T["common.status"]</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in result.Items)
+                        {
+                            <tr @key="row.Id">
+                                <td><a href="@($"/app/orders/{row.Id}")">@row.OrderNumber</a></td>
+                                <td>@row.Title</td>
+                                <td>@row.ClientName</td>
+                                <td>@row.Status</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <Pagination Page="result.Page" TotalPages="result.TotalPages" Busy="_busy" ChangePage="LoadAsync" />
+    }
+}
+
+@code {
+    private ICollateralApi? Api => Services.GetService<ICollateralApi>();
+    private string _search = "";
+    private string _appliedSearch = "";
+    private bool _busy;
+    private PageResult<OrderRow>? _result;
+    private RBI.ApiCore.RbiApiError? _error;
+
+    private bool _canCreate;
+    private bool _create;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Api is { } api)
+        {
+            var profile = await api.ProfileAsync(CancellationToken.None);
+            _canCreate = profile.IsSuccess && profile.Value.Permissions.Contains("orders.create");
+        }
+        await LoadAsync(1);
+    }
+
+    private void CloseCreate() => _create = false;
+
+    private Task SearchAsync()
+    {
+        _appliedSearch = _search.Trim();
+        return LoadAsync(1);
+    }
+
+    private async Task LoadAsync(int page)
+    {
+        if (_busy || Api is not { } api) return;
+
+        _busy = true;
+        try
+        {
+            var result = await api.OrdersAsync(_appliedSearch, page, CancellationToken.None);
+            _result = result.IsSuccess ? result.Value : null;
+            _error = result.Error;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+}

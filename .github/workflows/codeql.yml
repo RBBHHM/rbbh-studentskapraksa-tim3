@@ -31,9 +31,6 @@ jobs:
         DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER: 1
         ACTIONS_ALLOW_UNSECURE_COMMAND: 1
         LANGUAGE: csharp
-        NUGET_CONFIG_PATH: ${{ vars.NUGET_CONFIG_PATH }}
-        PROJECT_PATH: ${{ vars.PROJECT_PATH }}
-        SOLUTION_PATH: ${{ vars.SOLUTION_PATH }}
 
     steps:
     - name: Checkout repository
@@ -46,9 +43,8 @@ jobs:
 
     - name: Disabling NuGet Source and Building .NET Project
       run: |
-        dotnet nuget disable source "nuget.org"
-        dotnet restore --configfile "${{ vars.PROJECT_PATH }}/${{ vars.NUGET_CONFIG_PATH }}" "${{ vars.PROJECT_PATH }}/${{ vars.SOLUTION_PATH }}"
-        dotnet build "${{ vars.PROJECT_PATH }}/${{ vars.SOLUTION_PATH }}" -c Release --no-restore /clp:ErrorsOnly
+        dotnet restore --configfile NuGet.config CollateralAppraisal.slnx
+        dotnet build CollateralAppraisal.slnx -c Release --no-restore /clp:ErrorsOnly
 
     - name: Perform CodeQL Analysis
       id: codeql-analyze

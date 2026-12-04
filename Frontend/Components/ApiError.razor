@@ -1,0 +1,22 @@
+@using RBI.ApiCore
+
+@if (Error is { } error)
+{
+    <RbiAlert Tone="RbiAlertTone.Danger" Title="@T[MessageKey]" />
+    @if (!string.IsNullOrWhiteSpace(error.TraceId))
+    {
+        <p>@T["errors.reference"] <code>@error.TraceId</code></p>
+    }
+}
+
+@code {
+    [Parameter] public RbiApiError? Error { get; set; }
+    private string MessageKey => (int?)Error?.StatusCode switch
+    {
+        401 => "errors.unauthorized",
+        403 => "errors.forbidden",
+        404 => "errors.not-found",
+        409 => "errors.conflict",
+        _ => "errors.unavailable"
+    };
+}

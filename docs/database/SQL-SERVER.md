@@ -26,8 +26,8 @@ $env:Database__ServerName='localhost\SQLEXPRESS'
 $env:Database__Name='PropertyValuationDB'
 $env:Database__IntegratedSecurity='true'
 dotnet ef migrations add NazivPromjene `
-  --project PropertyValuation/Infrastructure/RBBH.CollateralAppraisal.Infrastructure.csproj `
-  --startup-project PropertyValuation/PropertyValuation.csproj `
+  --project Backend/Infrastructure/RBBH.CollateralAppraisal.Infrastructure.csproj `
+  --startup-project Backend/CollateralAppraisal.csproj `
   --output-dir Persistence/Migrations `
   --context ApplicationDbContext
 ```

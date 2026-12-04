@@ -24,8 +24,10 @@ if ([System.IO.Path]::GetPathRoot($target) -eq $target) {
     throw "IIS SitePath ne smije biti korijen diska: $target"
 }
 
-if (-not (Test-Path -LiteralPath (Join-Path $source '_shell.html'))) {
-    throw "Artifact nije validan: nedostaje _shell.html u $source"
+foreach ($file in @('web.config', 'DATA_CORE.dll')) {
+    if (-not (Test-Path -LiteralPath (Join-Path $source $file))) {
+        throw "Blazor paket nema $file u $source."
+    }
 }
 
 $timestamp = Get-Date -Format 'yyyyMMdd-HHmmss'

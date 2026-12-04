@@ -1,18 +1,25 @@
-# RBBH Collateral Appraisal
+# Procjena kolaterala
+
+## Pokretanje u Visual Studiju
+
+Otvoriti [CollateralAppraisal.slnx](CollateralAppraisal.slnx) i pokrenuti `RBBH.CollateralAppraisal.Web` s profilom **Collateral Appraisal Blazor**. Postavke prijave i API-ja opisane su u [Frontend/README.md](Frontend/README.md).
+
+Blazor Interactive Server je frontend za IIS. ASP.NET Core API ostaje zaseban projekt na OCP-u, s pristupom kroz 3scale.
+
 
 Poslovna aplikacija za kompletan tok procjene kolaterala: kreiranje naloga, dodjelu procjenitelja, dokumentaciju, mišljenja, odobravanje, fakture, protokol, izvještaje, šifarnike i audit.
 
 ## Struktura
 
-- `PropertyValuation/PropertyValuation.csproj` — glavni .NET/OCP servis.
-- `PropertyValuation/Domain` — poslovni entiteti i pravila bez infrastrukturnih zavisnosti.
-- `PropertyValuation/Application` — use-case ugovori, komande, upiti i validacija.
-- `PropertyValuation/Infrastructure` — EF Core, SQL Server, dokumenti, audit, Keycloak adapteri i seed.
-- `PropertyValuation/` — sav backend kod, konfiguracija, Dockerfile i backend testovi.
+- `Backend/CollateralAppraisal.csproj` — glavni .NET/OCP servis.
+- `Backend/Domain` — poslovni entiteti i pravila bez infrastrukturnih zavisnosti.
+- `Backend/Application` — use-case ugovori, komande, upiti i validacija.
+- `Backend/Infrastructure` — EF Core, SQL Server, dokumenti, audit, Keycloak adapteri i seed.
+- `Backend/` — sav backend kod, konfiguracija, Dockerfile i backend testovi.
 - `src/Web` — React frontend, dizajn sistem, lokalizacija i jedinstveni HTTP klijent.
-- `PropertyValuation/Tests` — domenske, aplikacijske, infrastrukturne, API i E2E provjere.
+- `Backend/Tests` — domenske, aplikacijske, infrastrukturne, API i E2E provjere.
 
-## Lokalno pokretanje
+## Referenca za prethodni React frontend
 
 Preduvjeti su .NET SDK 10, Node.js i pnpm 9. Docker nije potreban.
 
@@ -74,13 +81,13 @@ ostaju dodatne backend tajne za upravljanje rolama.
 ## Provjera i isporuka
 
 ```powershell
-dotnet build PropertyValuation/PropertyValuation.slnx --configuration Release
-dotnet test PropertyValuation/PropertyValuation.slnx --configuration Release
+dotnet build CollateralAppraisal.slnx --configuration Release
+dotnet test CollateralAppraisal.slnx --configuration Release
 cd src/Web
 pnpm lint
 pnpm build
 ```
 
-Backend ide na OCP, frontend kao statički IIS paket. Više: [arhitektura](docs/architecture/README.md), [lokalni razvoj](docs/development/LOCAL-DEVELOPMENT.md), [SQL Server i migracije](docs/database/SQL-SERVER.md), [varijable](docs/configuration/ENVIRONMENT-VARIABLES.md), [konvencije](docs/CONVENTIONS.md) i [deployment](docs/deployment/OCP-IIS.md).
+Backend ide na OCP. Za Blazor IIS paket koristiti [upute za frontend](Frontend/README.md). Više: [arhitektura](docs/architecture/README.md), [lokalni razvoj](docs/development/LOCAL-DEVELOPMENT.md), [SQL Server i migracije](docs/database/SQL-SERVER.md), [varijable](docs/configuration/ENVIRONMENT-VARIABLES.md), [konvencije](docs/CONVENTIONS.md) i [deployment](docs/deployment/OCP-IIS.md).
 
-GitHub Environment koristi `PROJECT_PATH=PropertyValuation`, `SOLUTION_PATH=PropertyValuation.csproj` i `NUGET_CONFIG_PATH=nuget.config`.
+GitHub Actions gradi backend iz `Backend/Dockerfile` i provjerava `CollateralAppraisal.slnx`.

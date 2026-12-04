@@ -1,0 +1,115 @@
+@using System.Text.Json
+@inject IServiceProvider Services
+
+<h2>@Definition.Title</h2>
+@if (Definition.Filters.Length > 0)
+{
+    <form class="search" @onsubmit="SearchAsync" @onsubmit:preventDefault>
+        @foreach (var field in Definition.Filters)
+        {
+            <label @key="field.Name">@field.Label <input type="@field.Type" @bind="_filters[field.Name]" /></label>
+        }
+        <button type="submit" disabled="@_busy">@T["common.search"]</button>
+    </form>
+}
+<div class="module-actions">
+    @foreach (var action in Definition.Actions)
+    {
+        <button type="button" disabled="@_busy" @onclick="() => Select(action, default)">@action.Name</button>
+    }
+</div>
+@if (_action is not null)
+{
+    <ModuleActionForm @key="_selection" Action="_action" Row="_selectedRow" Close="ClearAction" Changed="ReloadAsync" />
+}
+<ApiError Error="_error" />
+@if (_busy) { <p role="status">@T["common.loading"]</p> }
+@if (!_busy && _error is null && _rows.Length == 0) { <p>@T["common.empty"]</p> }
+@if (_rows.Length > 0)
+{
+    <div class="table-wrap">
+        <table>
+            <thead><tr>
+                @foreach (var field in Definition.Columns) { <th>@field.Label</th> }
+                @if (Definition.RowActions.Length > 0) { <th>Radnje</th> }
+            </tr></thead>
+            <tbody>
+                @foreach (var row in _rows)
+                {
+                    <tr>
+                        @foreach (var field in Definition.Columns) { <td>@ModuleData.Text(row, field.Name)</td> }
+                        @if (Definition.RowActions.Length > 0)
+                        {
+                            <td class="module-actions">
+                                @foreach (var action in Definition.RowActions)
+                                {
+                                    <button type="button" disabled="@_busy" @onclick="() => Select(action, row)">@action.Name</button>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+@if (Definition.Paginated && _totalPages > 1)
+{
+    <Pagination Page="_page" TotalPages="_totalPages" Busy="_busy" ChangePage="LoadAsync" />
+}
+
+@code {
+    [Parameter, EditorRequired] public ModuleDefinition Definition { get; set; } = default!;
+    private readonly Dictionary<string, string> _filters = [];
+    private string _query = "";
+    private JsonElement[] _rows = [];
+    private JsonElement _selectedRow;
+    private ModuleAction? _action;
+    private int _selection;
+    private int _page = 1;
+    private int _totalPages = 1;
+    private bool _busy;
+    private RBI.ApiCore.RbiApiError? _error;
+
+    protected override Task OnInitializedAsync()
+    {
+        foreach (var field in Definition.Filters) _filters[field.Name] = "";
+        return LoadAsync(1);
+    }
+
+    private Task SearchAsync()
+    {
+        _query = string.Join("", _filters.Where(filter => !string.IsNullOrWhiteSpace(filter.Value))
+            .Select(filter => $"&{filter.Key}={Uri.EscapeDataString(filter.Value.Trim())}"));
+        return LoadAsync(1);
+    }
+
+    private Task ReloadAsync() => LoadAsync(_page);
+    private void ClearAction() => _action = null;
+    private void Select(ModuleAction action, JsonElement row)
+    {
+        _action = action;
+        _selectedRow = row;
+        _selection++;
+    }
+
+    private async Task LoadAsync(int page)
+    {
+        if (_busy || Services.GetService<ICollateralApi>() is not { } api) return;
+        _busy = true;
+        try
+        {
+            var separator = Definition.Path.Contains('?') ? '&' : '?';
+            var query = Definition.Paginated ? $"page={page}&pageSize=20{_query}" : _query.TrimStart('&');
+            var result = await api.ReadAsync($"{Definition.Path}{separator}{query}", CancellationToken.None);
+            _error = result.Error;
+            _rows = result.IsSuccess ? ModuleData.Rows(result.Value) : [];
+            if (!result.IsSuccess) return;
+            _page = page;
+            var total = ModuleData.Get(ModuleData.Payload(result.Value), "totalCount");
+            _totalPages = total.ValueKind == JsonValueKind.Number && total.TryGetInt32(out var count)
+                ? (int)Math.Ceiling(count / 20d) : 1;
+        }
+        finally { _busy = false; }
+    }
+}
