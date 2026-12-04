@@ -3,44 +3,53 @@
 @inject IJSRuntime Js
 @inject IServiceProvider Services
 
-<form class="action-form" @onsubmit="ExecuteAsync" @onsubmit:preventDefault>
-    <h2>@T[Action.LabelKey]</h2>
-    <fieldset disabled="@_busy">
-        @foreach (var field in Action.Fields)
-        {
-            <label @key="field.Name">
-                @T[field.LabelKey]
-                @if (field.Type == "boolean")
+<RbiDialog Open="true" OpenChanged="OnDialogChangedAsync" Title="@T[Action.LabelKey]"
+           CloseLabel="@T["common.back"]" Dismissible="@(!_busy)" Size="RbiDialogSize.Large">
+    <DialogBody>
+        <form id="@_formId" class="action-form" @onsubmit="ExecuteAsync" @onsubmit:preventDefault>
+            <fieldset disabled="@_busy" class="registry-form-grid">
+                @foreach (var field in Action.Fields)
                 {
-                    <select @bind="_values[field.Name]"><option value="false">@T["common.no"]</option><option value="true">@T["common.yes"]</option></select>
+                    <label @key="field.Name">
+                        @T[field.LabelKey]
+                        @if (field.Type == "boolean")
+                        {
+                            <select @bind="_values[field.Name]"><option value="false">@T["common.no"]</option><option value="true">@T["common.yes"]</option></select>
+                        }
+                        else
+                        {
+                            <input type="@InputType(field.Type)" step="@(field.Type == "decimal" ? "any" : null)"
+                                   required="@field.Required" @bind="_values[field.Name]" />
+                        }
+                    </label>
                 }
-                else
+                @if (Action.FileField is not null)
                 {
-                    <input type="@InputType(field.Type)" step="@(field.Type == "decimal" ? "any" : null)"
-                           required="@field.Required" @bind="_values[field.Name]" />
+                    <label>@T["registry.file"] <InputFile OnChange="SelectFile" /></label>
                 }
-            </label>
-        }
-        @if (Action.FileField is not null)
+            </fieldset>
+        </form>
+        <ApiError Error="_error" />
+        @if (_invalid) { <RbiAlert Tone="RbiAlertTone.Danger" Title="@T["errors.form-input"]" /> }
+        @if (_response is { } response)
         {
-            <label>@T["registry.file"] <InputFile OnChange="SelectFile" /></label>
+            <details open><summary>@T["common.result"]</summary><pre>@JsonSerializer.Serialize(response, DisplayOptions)</pre></details>
         }
-        <RbiButton Type="RbiButtonType.Submit" Disabled="_busy">@T["common.confirm"]</RbiButton>
+    </DialogBody>
+    <DialogFooter>
         <RbiButton Variant="RbiButtonVariant.Secondary" Disabled="_busy" OnClick="() => Close.InvokeAsync()">@T["common.back"]</RbiButton>
-    </fieldset>
-</form>
-<ApiError Error="_error" />
-@if (_invalid) { <RbiAlert Tone="RbiAlertTone.Danger" Title="@T["errors.form-input"]" /> }
-@if (_response is { } response)
-{
-    <details open><summary>@T["common.result"]</summary><pre>@JsonSerializer.Serialize(response, DisplayOptions)</pre></details>
-}
+        <RbiButton Type="RbiButtonType.Submit" form="@_formId" Disabled="_busy">@T["common.confirm"]</RbiButton>
+    </DialogFooter>
+</RbiDialog>
 
 @code {
     [Parameter, EditorRequired] public ModuleAction Action { get; set; } = default!;
     [Parameter] public JsonElement Row { get; set; }
     [Parameter] public EventCallback Close { get; set; }
     [Parameter] public EventCallback Changed { get; set; }
+
+    private readonly string _formId = $"action-{Guid.NewGuid():N}";
+    private Task OnDialogChangedAsync(bool open) => open ? Task.CompletedTask : Close.InvokeAsync();
 
     private static readonly JsonSerializerOptions DisplayOptions = new() { WriteIndented = true };
     private Dictionary<string, string> _values = [];

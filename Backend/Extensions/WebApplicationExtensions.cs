@@ -10,6 +10,8 @@ using RBBH.CollateralAppraisal.Application.Users;
 using RBBH.CollateralAppraisal.Domain.Codebooks;
 using RBBH.CollateralAppraisal.Infrastructure.Persistence;
 using RBBH.CollateralAppraisal.Infrastructure.Seed;
+using RBBH.CollateralAppraisal.Infrastructure.Roles;
+using RBBH.CollateralAppraisal.Infrastructure.Users;
 
 namespace RBBH.CollateralAppraisal.Api.Extensions;
 
@@ -43,7 +45,11 @@ public static class WebApplicationExtensions
         // Idempotentno punjenje rola, permissiona i role-permission veza.
         // Greška seedera NE smije srušiti API — loguje se i nastavlja.
         var roleLogger   = loggerFactory?.CreateLogger("RolePermissionSeeder");
-        var keycloakSync = scope.ServiceProvider.GetRequiredService<IKeycloakRoleSyncService>();
+        var temporaryLocalDatabase = app.Environment.IsDevelopment() &&
+            app.Configuration.GetValue<bool>("LocalDevelopment:UseTemporaryDatabase");
+        var keycloakSync = temporaryLocalDatabase
+            ? new NullKeycloakRoleSyncService()
+            : scope.ServiceProvider.GetRequiredService<IKeycloakRoleSyncService>();
         try
         {
             await RolePermissionSeeder.SeedAsync(db, keycloakSync, roleLogger);
@@ -74,7 +80,9 @@ public static class WebApplicationExtensions
             try
             {
                 var fileStorage      = scope.ServiceProvider.GetRequiredService<IFileStorageProvider>();
-                var userRoleProvider = scope.ServiceProvider.GetRequiredService<IUserRoleProvider>();
+                var userRoleProvider = temporaryLocalDatabase
+                    ? new LocalUserRoleProvider()
+                    : scope.ServiceProvider.GetRequiredService<IUserRoleProvider>();
                 await AppraisalOrderSeeder.SeedAsync(db, fileStorage, userRoleProvider, orderLogger);
             }
             catch (Exception ex)

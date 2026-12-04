@@ -234,6 +234,7 @@
     "errors.validation": "Check the entered data.",
     "health.api": "API",
     "health.database": "SQL Server",
-    "health.identity": "Keycloak"
+    "health.identity": "Keycloak",
+    "errors.local-backend-offline": "The local backend is not responding yet. Start the Collateral Appraisal (Windows Debug) profile and check that the API listens on port 5002."
   }
 }

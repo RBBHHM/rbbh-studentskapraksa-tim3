@@ -26,7 +26,10 @@ public static class HealthEndpoints
         // Standardni liveness/readiness aliasi (orchestratori, nginx).
         app.MapHealthChecks("/health").AllowAnonymous();
         app.MapHealthChecks("/health/ready").AllowAnonymous();
-        app.MapHealthChecks("/health/live").AllowAnonymous();
+        app.MapHealthChecks("/health/live", new HealthCheckOptions
+        {
+            Predicate = _ => false
+        }).AllowAnonymous();
 
         return app;
     }

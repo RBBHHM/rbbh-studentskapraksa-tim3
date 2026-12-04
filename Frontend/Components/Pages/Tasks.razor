@@ -11,7 +11,7 @@
 @if (_busy) { <p role="status">@T["common.loading"]</p> }
 @if (_result is { } result)
 {
-    @if (result.Items.Count == 0) { <p>@T["common.empty"]</p> }
+    @if (result.Items.Count == 0) { <RegistryEmpty /> }
     @foreach (var row in result.Items)
     {
         <article class="app-card" @key="row.Id">

@@ -3,12 +3,13 @@ using RBBH.CollateralAppraisal.Api.Extensions;
 using RBBH.CollateralAppraisal.Infrastructure.Auth;
 using RBBH.CollateralAppraisal.Infrastructure.Persistence;
 
-DotEnv.Load();
+var currentDirectory = Directory.GetCurrentDirectory();
+var repositoryRoot = Directory.GetParent(currentDirectory)?.FullName;
+var envFiles = new List<string> { Path.Combine(currentDirectory, ".env") };
+if (repositoryRoot is not null && File.Exists(Path.Combine(repositoryRoot, "CollateralAppraisal.slnx")))
+    envFiles.Add(Path.Combine(repositoryRoot, ".env"));
 
-Console.WriteLine($"Server: {Environment.GetEnvironmentVariable("Database__ServerName")}");
-Console.WriteLine($"Database: {Environment.GetEnvironmentVariable("Database__Name")}");
-Console.WriteLine($"User: {Environment.GetEnvironmentVariable("Database__User")}");
-Console.WriteLine($"Password: {Environment.GetEnvironmentVariable("Database__Password")}");
+DotEnv.Load(options: new DotEnvOptions(envFilePaths: envFiles, overwriteExistingVars: false));
 
 var builder = WebApplication.CreateBuilder(args);
 

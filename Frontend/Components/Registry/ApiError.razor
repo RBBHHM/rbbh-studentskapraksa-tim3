@@ -10,7 +10,7 @@
     {
         <p>@T["errors.reference"] <code>@error.TraceId</code></p>
     }
-    @if (Host.IsDevelopment() && error.StatusCode == System.Net.HttpStatusCode.NotFound &&
+    @if (Host.IsDevelopment() && (error.StatusCode == System.Net.HttpStatusCode.NotFound || error.Code == "backend.connection_refused") &&
          Services.GetService<ApiRouting>() is { } routing)
     {
         <p>@T["errors.api-target"] <code>@routing.ProfileDestination</code></p>
@@ -21,7 +21,9 @@
 @code {
     [Parameter] public bool IsCollection { get; set; }
     [Parameter] public RbiApiError? Error { get; set; }
-    private string MessageKey => (int?)Error?.StatusCode switch
+    private string MessageKey => Error?.Code == "backend.connection_refused"
+        ? "errors.local-backend-offline"
+        : (int?)Error?.StatusCode switch
     {
         400 or 422 => "errors.validation",
         401 => "errors.unauthorized",

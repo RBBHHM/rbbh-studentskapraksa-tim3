@@ -54,3 +54,11 @@ Kod greške 404 nakon prijave prvo provjerite `/api/me`. Frontend na konfigurira
 Zadana konfiguracija dodaje `api/` putanjama backenda. Ako administrator potvrdi da javna 3scale ruta koristi drugačiji prefiks, postavite `Apis:RoutePrefix` na taj prefiks. Prazna vrijednost odgovara ruti na kojoj gateway nudi `/me` i `/notifications/mine` direktno ispod `Apis:BaseUrl`. Kod eksplicitnog prefiksa `Apis:BaseUrl` se koristi kao korijen servisa, uz dopisanu završnu kosu crtu.
 
 U razvojnom okruženju poruka za 404 prikazuje izračunato odredište profila. Log `ApiResponseDiagnostics` daje putanju konkretnog poziva.
+
+### Lokalni backend na portu 5002
+
+Profil **Collateral Appraisal (Windows Debug)** pokreće backend na `http://localhost:5002/` i Blazor na `https://localhost:7183/`. Frontend u Development okruženju podrazumijevano koristi lokalni API. Postavka `Apis:BaseUrl` u User Secrets i dalje ima prednost.
+
+Lokalni backend koristi privremenu bazu s razvojnim podacima i provjerava Keycloak bearer token. Podaci iz tog profila nestaju nakon gašenja. Početni seed privremene baze ne mijenja role u Keycloaku. Za trajnu bazu pokrenite backend kroz `http` profil uz postojeću SQL Server i Keycloak konfiguraciju u lokalnom `.env` ili odobrenim varijablama okruženja. Root `.env` učitava se i kad Visual Studio pokrene backend iz direktorija `Backend`.
+
+Provjerite `http://localhost:5002/health/live` nakon F5. U lokalnom profilu bez tokena `/api/me` treba vratiti 401. Ako liveness radi, ali frontend dobije 401 nakon Keycloak prijave, provjerite da access token sadrži audience koji je postavljen u backend profilu. Za trajne promjene korisnika ili uloga u Keycloaku potrebna je zasebna odobrena admin integracija.

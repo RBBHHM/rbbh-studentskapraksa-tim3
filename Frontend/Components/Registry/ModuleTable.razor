@@ -1,10 +1,12 @@
 @using System.Text.Json
 @inject IServiceProvider Services
 
+<section class="registry-section" aria-label="@T[Definition.TitleKey]">
 <h2>@T[Definition.TitleKey]</h2>
+<div class="registry-toolbar">
 @if (Definition.Filters.Length > 0)
 {
-    <form class="search" @onsubmit="SearchAsync" @onsubmit:preventDefault>
+    <form class="registry-filters" @onsubmit="SearchAsync" @onsubmit:preventDefault>
         @foreach (var field in Definition.Filters)
         {
             <label @key="field.Name">@T[field.LabelKey] <input type="@field.Type" @bind="_filters[field.Name]" /></label>
@@ -12,11 +14,12 @@
         <RbiButton Type="RbiButtonType.Submit" Disabled="_busy">@T["common.search"]</RbiButton>
     </form>
 }
-<div class="module-actions">
+<div class="registry-toolbar__actions">
     @foreach (var action in Definition.Actions)
     {
         <RbiButton Variant="RbiButtonVariant.Secondary" Disabled="_busy" OnClick="() => Select(action, default)">@T[action.LabelKey]</RbiButton>
     }
+</div>
 </div>
 @if (_action is not null)
 {
@@ -24,13 +27,13 @@
 }
 <ApiError Error="_error" IsCollection="true" />
 @if (_busy) { <p role="status">@T["common.loading"]</p> }
-@if (!_busy && _error is null && _rows.Length == 0) { <p>@T["common.empty"]</p> }
+@if (!_busy && _error is null && _rows.Length == 0) { <RegistryEmpty /> }
 @if (_rows.Length > 0)
 {
-    <RbiTable AccessibleLabel="@T[Definition.TitleKey]">
+    <RbiTable Class="registry-table" AccessibleLabel="@T[Definition.TitleKey]">
             <thead><tr>
-                @foreach (var field in Definition.Columns) { <th>@T[field.LabelKey]</th> }
-                @if (HasRowActions) { <th>@T["common.actions"]</th> }
+                @foreach (var field in Definition.Columns) { <th scope="col">@T[field.LabelKey]</th> }
+                @if (HasRowActions) { <th scope="col" class="registry-center">@T["common.actions"]</th> }
             </tr></thead>
             <tbody>
                 @foreach (var row in _rows)
@@ -39,7 +42,8 @@
                         @foreach (var field in Definition.Columns) { <td>@ModuleData.Text(row, field.Name)</td> }
                         @if (HasRowActions)
                         {
-                            <td class="module-actions">
+                            <td class="registry-actions-cell">
+                                <div class="registry-row-actions">
                                 @if (OnOpenRow.HasDelegate)
                                 {
                                     <RbiButton Variant="RbiButtonVariant.Secondary" Size="RbiButtonSize.Small" Disabled="_busy"
@@ -49,6 +53,7 @@
                                 {
                                     <RbiButton Variant="RbiButtonVariant.Secondary" Size="RbiButtonSize.Small" Disabled="_busy" OnClick="() => Select(action, row)">@T[action.LabelKey]</RbiButton>
                                 }
+                                </div>
                             </td>
                         }
                     </tr>
@@ -60,6 +65,8 @@
 {
     <Pagination Page="_page" TotalPages="_totalPages" Busy="_busy" ChangePage="LoadAsync" />
 }
+
+</section>
 
 @code {
     [Parameter, EditorRequired] public ModuleDefinition Definition { get; set; } = default!;

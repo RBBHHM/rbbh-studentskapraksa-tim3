@@ -62,7 +62,9 @@ public static class DependencyInjection
 
         if (env?.IsEnvironment("Testing") != true)
         {
-            var databaseConfigured = ConnectionHelper.IsConfigured(configuration);
+            var temporaryLocalDatabase = env?.IsDevelopment() == true &&
+                configuration.GetValue<bool>("LocalDevelopment:UseTemporaryDatabase");
+            var databaseConfigured = !temporaryLocalDatabase && ConnectionHelper.IsConfigured(configuration);
             var connectionString = databaseConfigured
                 ? ConnectionHelper.BuildConnection(configuration)
                 : null;
@@ -75,6 +77,11 @@ public static class DependencyInjection
                     "Konfigurisani SQL Server trenutno nije dostupan. " +
                     "Aplikacija koristi privremenu seedovanu InMemory bazu; podaci će nestati nakon gašenja API-ja. " +
                     $"Razlog: {fallbackReason}"));
+            }
+            else if (temporaryLocalDatabase)
+            {
+                services.AddSingleton(new DatabaseStartupWarning(
+                    "Lokalni profil koristi privremenu razvojnu bazu. Podaci se brišu nakon gašenja API-ja."));
             }
             else if (!databaseConfigured && env?.IsDevelopment() == true)
             {

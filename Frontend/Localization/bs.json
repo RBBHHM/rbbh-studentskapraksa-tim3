@@ -234,6 +234,7 @@
     "errors.validation": "Provjerite unesene podatke.",
     "health.api": "API",
     "health.database": "SQL Server",
-    "health.identity": "Keycloak"
+    "health.identity": "Keycloak",
+    "errors.local-backend-offline": "Lokalni backend se još ne javlja. Pokrenite profil Collateral Appraisal (Windows Debug) i provjerite da API sluša na portu 5002."
   }
 }
